@@ -10,7 +10,7 @@ Node.js 20.12 이상이 필요하고, 설치할 의존성은 없습니다.
 
 키 없이 모의 데이터로 확인하려면 `npm run demo`를 실행합니다. API 문서의 응답 형식을 따르는 모의 GenRank 서버와 앱 서버가 함께 실행되고, 화면에 모의 데이터라고 표시됩니다.
 
-실제 API로 실행하려면 `.env.example`을 `.env`로 복사해 `GENRANK_API_KEY`를 채운 뒤 `npm start`를 실행합니다. `.env`는 `.gitignore` 대상입니다.
+실제 API로 실행하려면 환경 변수 템플릿 `env.example`(같은 내용의 `.env.example`도 있음)을 `.env`로 복사해 `GENRANK_API_KEY`를 채운 뒤 `npm start`를 실행합니다. `.env`는 `.gitignore` 대상입니다.
 
 완료 기준 자동 확인은 `npm run verify`입니다.
 
