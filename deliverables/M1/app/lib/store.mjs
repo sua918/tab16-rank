@@ -1,5 +1,5 @@
-// 브랜드·카테고리별 지난 응답을 파일로 저장한다.
-// GenRank API가 과거 주를 주는지 확인하지 못했으므로, 지난주 순위는 여기 저장한 응답과 비교한다.
+// 브랜드·카테고리별로 측정 주마다 받은 응답을 파일로 저장한다.
+// API가 실패하거나 한도(429)에 걸리면 마지막 저장 응답을 보여 주는 데 쓴다.
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 

@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "generated_at": "2026-12-13T15:00:00.000Z",
+    "methodology_version": "7.1"
+  },
+  "category": {
+    "key": "sample-cafe",
+    "name_ko": "카페(모의)",
+    "name_en": "Cafe (mock)",
+    "level": 2,
+    "geo_mode": "country"
+  },
+  "week_start": "2026-12-13",
+  "previous_week": "2026-12-06",
+  "methodology_version": "7.1",
+  "total": 18,
+  "offset": 0,
+  "rankings": [
+    {
+      "id": "mock-sample-bakery",
+      "slug": "sample-bakery",
+      "name": "샘플베이커리(모의)",
+      "rank": 3,
+      "score": 41.8,
+      "previous_rank": 4
+    },
+    {
+      "id": "mock-sample-coffee",
+      "slug": "sample-coffee",
+      "name": "샘플커피(모의)",
+      "rank": 9,
+      "score": 17.2,
+      "previous_rank": 9
+    },
+    {
+      "id": "mock-sample-tea",
+      "slug": "sample-tea",
+      "name": "샘플티(모의)",
+      "rank": 12,
+      "score": 11.5,
+      "previous_rank": 10
+    }
+  ]
+}

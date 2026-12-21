@@ -1,29 +1,23 @@
-// GenRank API 호출부. API 키는 서버 환경 변수에서만 읽고, 응답·오류 메시지·로그에 포함하지 않는다.
+// GenRank.com API v2 호출부(문서: https://www.genrank.com/api/v2/docs.md, API 2.12.1).
+// API 키는 서버 환경 변수에서만 읽고, 응답·오류 메시지·로그에 포함하지 않는다.
 import { loadSnapshots, saveSnapshot } from './store.mjs';
 
 export class GenRankError extends Error {
   constructor(code, message) {
     super(message);
-    this.code = code; // 'config' | 'not_found' | 'upstream' | 'timeout' | 'shape'
+    this.code = code; // 'config' | 'not_found' | 'rate' | 'upstream' | 'timeout' | 'shape'
   }
 }
+
+const DEFAULT_BASE = 'https://www.genrank.com/api/v2';
 
 function config() {
   const env = process.env;
   return {
     key: env.GENRANK_API_KEY || '',
-    base: env.GENRANK_API_BASE || '',
-    path: env.GENRANK_RANK_PATH || '',
+    base: (env.GENRANK_API_BASE || DEFAULT_BASE).replace(/\/+$/, ''),
+    language: env.GENRANK_LANGUAGE || 'ko',
     pageUrlTemplate: env.GENRANK_PAGE_URL_TEMPLATE || '',
-    authHeader: env.GENRANK_AUTH_HEADER || 'Authorization',
-    authPrefix: env.GENRANK_AUTH_PREFIX ?? 'Bearer ',
-    fields: {
-      rank: env.GENRANK_FIELD_RANK || 'rank',
-      week: env.GENRANK_FIELD_WEEK || 'week',
-      index: env.GENRANK_FIELD_INDEX || 'index',
-      url: env.GENRANK_FIELD_URL || 'url',
-      name: env.GENRANK_FIELD_NAME || 'brand.name',
-    },
     timeoutMs: Number(env.GENRANK_TIMEOUT_MS || 8000),
     cacheTtlMs: Number(env.CACHE_TTL_MS ?? 600000),
   };
@@ -38,16 +32,6 @@ export function isMockUpstream() {
   }
 }
 
-function pick(obj, dotted) {
-  return dotted.split('.').reduce((v, k) => (v == null ? undefined : v[k]), obj);
-}
-
-function fill(template, brand, category) {
-  return template
-    .replaceAll('{brand}', encodeURIComponent(brand))
-    .replaceAll('{category}', encodeURIComponent(category));
-}
-
 function safeHttpUrl(value) {
   try {
     const u = new URL(String(value));
@@ -57,55 +41,83 @@ function safeHttpUrl(value) {
   }
 }
 
-async function fetchCurrent(brand, category) {
-  const c = config();
-  if (!c.key || !c.base || !c.path) {
-    throw new GenRankError('config', 'GENRANK_API_KEY, GENRANK_API_BASE, GENRANK_RANK_PATH 환경 변수가 설정되지 않았습니다.');
-  }
-  const url = new URL(fill(c.path, brand, category), c.base);
+// 오류 본문은 문서상 항상 { error, code }다. 화면에는 code와 상태만 싣는다.
+async function call(c, pathname, params) {
+  const url = new URL(c.base + pathname);
+  url.searchParams.set('language', c.language);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
   let res;
   try {
     res = await fetch(url, {
-      headers: { [c.authHeader]: `${c.authPrefix}${c.key}`, accept: 'application/json' },
+      headers: { Authorization: `Bearer ${c.key}`, accept: 'application/json' },
       signal: AbortSignal.timeout(c.timeoutMs),
     });
   } catch (err) {
     if (err.name === 'TimeoutError') throw new GenRankError('timeout', `GenRank API가 ${c.timeoutMs / 1000}초 안에 응답하지 않았습니다.`);
     throw new GenRankError('upstream', 'GenRank API에 연결하지 못했습니다.');
   }
-  if (res.status === 404) throw new GenRankError('not_found', 'GenRank에 이 브랜드·카테고리의 측정값이 없습니다.');
-  if (!res.ok) throw new GenRankError('upstream', `GenRank API가 오류를 반환했습니다(HTTP ${res.status}).`);
-  let body;
+  let body = null;
   try {
     body = await res.json();
   } catch {
-    throw new GenRankError('shape', 'GenRank API 응답이 JSON이 아닙니다.');
+    if (res.ok) throw new GenRankError('shape', 'GenRank API 응답이 JSON이 아닙니다.');
   }
-  const rank = Number(pick(body, c.fields.rank));
-  const week = pick(body, c.fields.week);
-  if (!Number.isInteger(rank) || rank < 1 || typeof week !== 'string' || !week) {
+  if (res.ok) return { body, staleAt: res.headers.get('x-genrank-stale') };
+  const code = body?.code || '';
+  if (res.status === 404) throw new GenRankError('not_found', 'GenRank.com에 이 브랜드 또는 카테고리가 없습니다.');
+  if (res.status === 410) throw new GenRankError('not_found', 'GenRank.com 색인에서 제거된 브랜드입니다.');
+  if (res.status === 429) {
+    const wait = Number(res.headers.get('retry-after') || body?.retry_after_seconds);
+    throw new GenRankError('rate', `GenRank API 호출 한도를 넘었습니다(${code || 'HTTP 429'}).${Number.isFinite(wait) ? ` ${wait}초 뒤 다시 열어 주세요.` : ''}`);
+  }
+  if (res.status === 401) throw new GenRankError('upstream', 'GenRank API 키가 없거나 유효하지 않습니다(HTTP 401).');
+  throw new GenRankError('upstream', `GenRank API가 오류를 반환했습니다(HTTP ${res.status}${code ? ` ${code}` : ''}).`);
+}
+
+// 1) /entities/{id}/history 로 이 카테고리의 최신 순위를 찾고
+// 2) /categories/{key}/rankings 의 같은 측정 주에서 그 행을 읽어 previous_rank·score를 얻는다.
+async function fetchCurrent(brand, category) {
+  const c = config();
+  if (!c.key) throw new GenRankError('config', 'GENRANK_API_KEY 환경 변수가 설정되지 않았습니다.');
+
+  const hist = await call(c, `/entities/${encodeURIComponent(brand)}/history`, { weeks: 1, categories: 30 });
+  const entity = hist.body?.entity;
+  const series = (hist.body?.categories || []).find((x) => x?.category?.key === category);
+  const latest = series?.points?.at(-1);
+  if (!entity || !series) throw new GenRankError('not_found', 'GenRank.com 최신 순위에서 이 브랜드가 이 카테고리에 없습니다.');
+  if (!Number.isInteger(latest?.rank) || typeof latest.week_start !== 'string') {
     throw new GenRankError('shape', 'GenRank API 응답에서 순위 또는 측정 주를 찾지 못했습니다.');
   }
-  const rawIndex = pick(body, c.fields.index);
-  const index = rawIndex == null ? NaN : Number(rawIndex);
-  const name = pick(body, c.fields.name);
+
+  // 동순위 등으로 위치가 밀려도 찾도록 앞뒤 2개씩 함께 받는다.
+  const offset = Math.max(0, latest.rank - 3);
+  const rk = await call(c, `/categories/${encodeURIComponent(category)}/rankings`, { week: latest.week_start, offset, limit: 5 });
+  const row = (rk.body?.rankings || []).find((r) => r.id === entity.id || r.slug === entity.slug);
+  if (!row || !Number.isInteger(row.rank)) throw new GenRankError('shape', 'GenRank 카테고리 순위표에서 이 브랜드 행을 찾지 못했습니다.');
+
   return {
-    week,
-    rank,
-    index: Number.isFinite(index) ? index : null,
-    name: typeof name === 'string' && name ? name : brand,
-    pageUrl:
-      safeHttpUrl(pick(body, c.fields.url)) ||
-      (c.pageUrlTemplate && safeHttpUrl(fill(c.pageUrlTemplate, brand, category))) ||
-      'https://genrank.com/',
+    week: rk.body.week_start,
+    rank: row.rank,
+    previousRank: Number.isInteger(row.previous_rank) ? row.previous_rank : null,
+    previousWeek: rk.body.previous_week || null,
+    score: Number.isFinite(row.score) ? row.score : null,
+    total: Number.isInteger(rk.body.total) ? rk.body.total : null,
+    name: row.name || entity.name || brand,
+    categoryName: rk.body.category?.name_ko || category,
+    methodologyVersion: rk.body.methodology_version || null,
+    apiStaleAt: rk.staleAt || hist.staleAt || null,
+    pageUrl: (c.pageUrlTemplate && safeHttpUrl(c.pageUrlTemplate.replaceAll('{brand}', encodeURIComponent(row.slug || brand)).replaceAll('{category}', encodeURIComponent(category)))) || 'https://www.genrank.com/',
     fetchedAt: new Date().toISOString(),
   };
 }
 
+function withPrevious(current) {
+  return current.previousRank == null ? null : { rank: current.previousRank, week: current.previousWeek };
+}
+
 const cache = new Map();
 
-// 이번 측정 주 응답을 받아 저장하고, 저장된 다른 측정 주 중 가장 최근 것을 "지난 측정"으로 돌려준다.
-// API 호출이 실패하면 저장된 마지막 응답을 stale 사유와 함께 돌려준다.
+// 이번 측정 주 응답을 받아 서버에 저장한다. API 호출이 실패하면 저장된 마지막 응답을 stale 사유와 함께 돌려준다.
 export async function getRank(brand, category) {
   const cacheKey = `${brand}\n${category}`;
   const hit = cache.get(cacheKey);
@@ -114,14 +126,13 @@ export async function getRank(brand, category) {
   let value;
   try {
     const current = await fetchCurrent(brand, category);
-    const snapshots = await saveSnapshot(brand, category, current);
-    value = { current, previous: snapshots.filter((s) => s.week !== current.week).at(-1) || null, stale: null };
+    await saveSnapshot(brand, category, current);
+    value = { current, previous: withPrevious(current), stale: null };
   } catch (err) {
-    if (!(err instanceof GenRankError) || err.code === 'not_found') throw err;
-    const snapshots = await loadSnapshots(brand, category);
-    const current = snapshots.at(-1);
+    if (!(err instanceof GenRankError) || err.code === 'not_found' || err.code === 'config') throw err;
+    const current = (await loadSnapshots(brand, category)).at(-1);
     if (!current) throw err;
-    value = { current, previous: snapshots.at(-2) || null, stale: err.message };
+    value = { current, previous: withPrevious(current), stale: err.message };
   }
   const ttl = config().cacheTtlMs;
   if (ttl > 0 && !value.stale) cache.set(cacheKey, { value, expires: Date.now() + ttl });

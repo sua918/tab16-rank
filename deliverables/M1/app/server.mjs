@@ -23,7 +23,7 @@ function decode(segment) {
   }
 }
 
-const STATUS = { config: 503, not_found: 404, upstream: 502, timeout: 504, shape: 502 };
+const STATUS = { config: 503, not_found: 404, rate: 429, upstream: 502, timeout: 504, shape: 502 };
 
 async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');

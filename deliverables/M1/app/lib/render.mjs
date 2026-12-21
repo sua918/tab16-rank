@@ -4,11 +4,17 @@ export function esc(value) {
   return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 }
 
+// 측정 주(일요일 시작, YYYY-MM-DD)를 탭 제목용으로 줄인다. 2026-12-20 → 12/20 주
+export function shortWeek(week) {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(week || '');
+  return m ? `${Number(m[1])}/${Number(m[2])} 주` : String(week);
+}
+
 // delta > 0 이면 순위 숫자가 줄어든 것(상승)이다.
 export function describe(current, previous) {
-  if (!previous) return { dir: 'none', delta: null, mark: '첫 기록', sentence: '저장된 지난 측정이 없어 이번 측정 주부터 기록합니다. 다음 측정 주에 오르내림이 표시됩니다.' };
+  if (!previous) return { dir: 'none', delta: null, mark: '신규', sentence: 'GenRank.com이 지난 순위를 제공하지 않았습니다. 이번 측정 주에 새로 순위에 들었거나, 측정 방법이 바뀌어 지난주와 비교할 수 없는 경우입니다.' };
   const delta = previous.rank - current.rank;
-  const from = `${previous.week} ${previous.rank}위 → ${current.week} ${current.rank}위`;
+  const from = `${previous.week} 주 ${previous.rank}위 → ${current.week} 주 ${current.rank}위`;
   if (delta > 0) return { dir: 'up', delta, mark: `▲${delta}`, sentence: `${from}, ${delta}계단 상승했습니다.` };
   if (delta < 0) return { dir: 'down', delta, mark: `▼${-delta}`, sentence: `${from}, ${-delta}계단 하락했습니다.` };
   return { dir: 'same', delta: 0, mark: '－', sentence: `${from}, 변동이 없습니다.` };
@@ -64,32 +70,35 @@ ${data}
 
 export function renderBrandPage({ brand, category, current, previous, stale, mock }) {
   const d = describe(current, previous);
-  const title = `${d.mark} · ${current.rank}위 · ${current.week}`;
+  const title = `${d.mark} · ${current.rank}위 · ${shortWeek(current.week)}`;
   const name = current.name || brand;
   const body = `
-${mock ? '<p class="mock">모의 데이터입니다. 이 화면의 순위는 GenRank 실제 측정값이 아니라 저장소의 예시 응답(fixtures/mock)입니다.</p>' : ''}
+${mock ? '<p class="mock">모의 데이터입니다. 이 화면의 순위는 GenRank.com 실제 측정값이 아니라 API 문서의 응답 형식에 맞춘 예시 응답(fixtures/mock)입니다.</p>' : ''}
 ${stale ? `<p class="stale">${esc(stale)} 마지막으로 저장한 응답(${esc(current.fetchedAt)})을 보여 드립니다.</p>` : ''}
+${!stale && current.apiStaleAt ? `<p class="stale">GenRank 색인이 제때 응답하지 않아 ${esc(current.apiStaleAt)}에 계산된 응답입니다.</p>` : ''}
 <div class="tabstrip" aria-hidden="true"><img id="tab16-small" alt="" width="16" height="16"><span>${esc(title)}</span></div>
 <section class="card">
   <img class="big" id="tab16-big" alt="순위 ${current.rank}위 파비콘 확대" width="96" height="96">
   <div>
-    <h1>${esc(name)} · ${esc(category)}</h1>
+    <h1>${esc(name)} · ${esc(current.categoryName || category)}</h1>
     <p class="rank">${current.rank}위<small class="${d.dir}">${esc(d.mark)}</small></p>
   </div>
 </section>
 <p>${esc(d.sentence)}</p>
 <dl>
-  <dt>측정 주</dt><dd>${esc(current.week)}</dd>
-  ${previous ? `<dt>지난 측정 주</dt><dd>${esc(previous.week)} · ${previous.rank}위 (서버에 저장한 지난 응답)</dd>` : ''}
-  ${current.index != null ? `<dt>지수</dt><dd>${esc(current.index)}</dd>` : ''}
-  <dt>원본</dt><dd><a href="${esc(current.pageUrl)}" rel="noopener">GenRank.com 원본 페이지에서 보기</a></dd>
+  <dt>측정 주</dt><dd>${esc(current.week)} 주 (일요일 0시 KST 시작)</dd>
+  ${previous ? `<dt>지난 측정 주</dt><dd>${esc(previous.week)} 주 · ${previous.rank}위</dd>` : ''}
+  ${current.total != null ? `<dt>순위 범위</dt><dd>이 카테고리 ${current.total}개 브랜드 중</dd>` : ''}
+  ${current.score != null ? `<dt>GenRank 점수</dt><dd>${esc(current.score)} (같은 카테고리·같은 주 안에서만 비교)</dd>` : ''}
+  ${current.methodologyVersion ? `<dt>측정 방법 버전</dt><dd>${esc(current.methodologyVersion)}</dd>` : ''}
+  <dt>원본</dt><dd><a href="${esc(current.pageUrl)}" rel="noopener">GenRank.com에서 보기</a></dd>
 </dl>
 <p class="source">출처: GenRank.com</p>
 <p class="note">이 순위는 GenRank.com이 측정한 AI 추천 순위이며, 품질 순위나 판매 순위가 아닙니다.</p>
-<p class="note">이 탭을 고정(탭 우클릭 → 탭 고정)해 두면 파비콘 숫자와 색으로 순위와 오르내림을 볼 수 있습니다. 빨강은 상승, 파랑은 하락, 회색은 변동 없음 또는 첫 기록입니다.</p>`;
+<p class="note">이 탭을 고정(탭 우클릭 → 탭 고정)해 두면 파비콘 숫자와 색으로 순위와 오르내림을 볼 수 있습니다. 빨강은 상승, 파랑은 하락, 회색은 변동 없음 또는 신규입니다.</p>`;
   return layout({
     title,
-    description: `${name} ${category} AI 추천 순위 ${current.rank}위 (${current.week}). ${d.sentence} 출처: GenRank.com`,
+    description: `${name} ${current.categoryName || category} AI 추천 순위 ${current.rank}위 (${current.week} 주). ${d.sentence} 출처: GenRank.com`,
     body,
     tabData: { rank: current.rank, dir: d.dir },
   });
@@ -113,7 +122,7 @@ export function renderHome({ mock, samples }) {
     body: `<h1>탭 16픽셀 순위표</h1>
 <p>브랜드 주소를 탭으로 고정해 두면 파비콘과 탭 제목만으로 이번 주 AI 추천 순위와 오르내림이 보입니다.</p>
 ${mock ? '<p class="mock">모의 데이터로 실행 중입니다. 아래 순위는 GenRank 실제 측정값이 아닙니다.</p>' : ''}
-<p class="note">주소 형식은 <code>/brand/브랜드/카테고리</code>입니다. 브랜드와 카테고리는 GenRank.com 주소에 쓰이는 이름(글자·숫자·하이픈, 60자 이하)을 그대로 입력합니다.</p>
+<p class="note">주소 형식은 <code>/brand/브랜드/카테고리</code>입니다. 브랜드는 GenRank.com API의 브랜드 slug(예: dental-a), 카테고리는 카테고리 key(예: services-health-dental)입니다.</p>
 ${links}
 <form action="/go" method="get">
   <label>브랜드 <input name="brand" required maxlength="60" autocomplete="off"></label>
