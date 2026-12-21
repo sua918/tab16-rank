@@ -1,12 +1,14 @@
 // 브랜드·카테고리별로 측정 주마다 받은 응답을 파일로 저장한다.
 // API가 실패하거나 한도(429)에 걸리면 마지막 저장 응답을 보여 주는 데 쓴다.
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
 const KEEP = 12;
 
 function dataDir() {
-  return path.resolve(process.env.DATA_DIR || './data');
+  // Vercel 함수는 /tmp 외에는 쓰기 불가
+  return path.resolve(process.env.DATA_DIR || (process.env.VERCEL ? path.join(os.tmpdir(), 'tab16') : './data'));
 }
 
 function fileOf(brand, category) {

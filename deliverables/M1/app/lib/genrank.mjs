@@ -11,13 +11,22 @@ export class GenRankError extends Error {
 
 const DEFAULT_BASE = 'https://www.genrank.com/api/v2';
 
+// 색인 언어 → GenRank.com 상세 페이지 locale. 브랜드 slug는 색인 언어마다 따로 있어(문서 Conventions) 둘을 함께 바꾼다.
+// 상세 페이지: https://www.genrank.com/{locale}/e/{slug} (2026-12-22 실제 Chrome으로 ko-kr·en-us 예시 확인)
+export const LANGUAGES = { ko: 'ko-kr', en: 'en-us' };
+export function defaultLanguage() {
+  return config().language;
+}
+export function detailUrl(slug, language) {
+  return `https://www.genrank.com/${LANGUAGES[language] || 'ko-kr'}/e/${encodeURIComponent(slug)}`;
+}
+
 function config() {
   const env = process.env;
   return {
     key: env.GENRANK_API_KEY || '',
     base: (env.GENRANK_API_BASE || DEFAULT_BASE).replace(/\/+$/, ''),
-    language: env.GENRANK_LANGUAGE || 'ko',
-    pageUrlTemplate: env.GENRANK_PAGE_URL_TEMPLATE || '',
+    language: LANGUAGES[env.GENRANK_LANGUAGE] ? env.GENRANK_LANGUAGE : 'ko',
     timeoutMs: Number(env.GENRANK_TIMEOUT_MS || 8000),
     cacheTtlMs: Number(env.CACHE_TTL_MS ?? 600000),
   };
@@ -32,19 +41,11 @@ export function isMockUpstream() {
   }
 }
 
-function safeHttpUrl(value) {
-  try {
-    const u = new URL(String(value));
-    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '';
-  } catch {
-    return '';
-  }
-}
 
 // 오류 본문은 문서상 항상 { error, code }다. 화면에는 code와 상태만 싣는다.
-async function call(c, pathname, params) {
+async function call(c, pathname, params, language) {
   const url = new URL(c.base + pathname);
-  url.searchParams.set('language', c.language);
+  url.searchParams.set('language', language);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
   let res;
   try {
@@ -76,11 +77,11 @@ async function call(c, pathname, params) {
 
 // 1) /entities/{id}/history 로 이 카테고리의 최신 순위를 찾고
 // 2) /categories/{key}/rankings 의 같은 측정 주에서 그 행을 읽어 previous_rank·score를 얻는다.
-async function fetchCurrent(brand, category) {
+async function fetchCurrent(brand, category, language) {
   const c = config();
   if (!c.key) throw new GenRankError('config', 'GENRANK_API_KEY 환경 변수가 설정되지 않았습니다.');
 
-  const hist = await call(c, `/entities/${encodeURIComponent(brand)}/history`, { weeks: 1, categories: 30 });
+  const hist = await call(c, `/entities/${encodeURIComponent(brand)}/history`, { weeks: 1, categories: 30 }, language);
   const entity = hist.body?.entity;
   const series = (hist.body?.categories || []).find((x) => x?.category?.key === category);
   const latest = series?.points?.at(-1);
@@ -91,7 +92,7 @@ async function fetchCurrent(brand, category) {
 
   // 동순위 등으로 위치가 밀려도 찾도록 앞뒤 2개씩 함께 받는다.
   const offset = Math.max(0, latest.rank - 3);
-  const rk = await call(c, `/categories/${encodeURIComponent(category)}/rankings`, { week: latest.week_start, offset, limit: 5 });
+  const rk = await call(c, `/categories/${encodeURIComponent(category)}/rankings`, { week: latest.week_start, offset, limit: 5 }, language);
   const row = (rk.body?.rankings || []).find((r) => r.id === entity.id || r.slug === entity.slug);
   if (!row || !Number.isInteger(row.rank)) throw new GenRankError('shape', 'GenRank 카테고리 순위표에서 이 브랜드 행을 찾지 못했습니다.');
 
@@ -106,8 +107,10 @@ async function fetchCurrent(brand, category) {
     categoryName: rk.body.category?.name_ko || category,
     methodologyVersion: rk.body.methodology_version || null,
     apiStaleAt: rk.staleAt || hist.staleAt || null,
-    // 문서와 2026-12-22 실제 응답에는 공개 페이지 주소 필드가 없다. 응답에 url이 생기면 그 값을 먼저 쓴다.
-    pageUrl: safeHttpUrl(row.url || entity.url || '') || (c.pageUrlTemplate && safeHttpUrl(c.pageUrlTemplate.replaceAll('{brand}', encodeURIComponent(row.slug || brand)).replaceAll('{category}', encodeURIComponent(category)))) || 'https://www.genrank.com/',
+    // slug는 history의 entity.slug(rankings[].slug와 같은 값)다. 색인 언어의 slug라 같은 언어의 locale로만 연결한다.
+    slug: row.slug || entity.slug,
+    language,
+    pageUrl: detailUrl(row.slug || entity.slug || brand, language),
     fetchedAt: new Date().toISOString(),
   };
 }
@@ -119,19 +122,21 @@ function withPrevious(current) {
 const cache = new Map();
 
 // 이번 측정 주 응답을 받아 서버에 저장한다. API 호출이 실패하면 저장된 마지막 응답을 stale 사유와 함께 돌려준다.
-export async function getRank(brand, category) {
-  const cacheKey = `${brand}\n${category}`;
+export async function getRank(brand, category, language = config().language) {
+  const cacheKey = `${language}\n${brand}\n${category}`;
+  const storeKey = `${language}:${brand}`;
   const hit = cache.get(cacheKey);
   if (hit && hit.expires > Date.now()) return hit.value;
 
   let value;
   try {
-    const current = await fetchCurrent(brand, category);
-    await saveSnapshot(brand, category, current);
+    const current = await fetchCurrent(brand, category, language);
+    // 저장 실패(읽기 전용 파일 시스템 등)는 화면 표시를 막지 않는다.
+    await saveSnapshot(storeKey, category, current).catch((e) => console.error('[tab16] 응답 저장 실패:', e.message));
     value = { current, previous: withPrevious(current), stale: null };
   } catch (err) {
     if (!(err instanceof GenRankError) || err.code === 'not_found' || err.code === 'config') throw err;
-    const current = (await loadSnapshots(brand, category)).at(-1);
+    const current = (await loadSnapshots(storeKey, category).catch(() => [])).at(-1);
     if (!current) throw err;
     value = { current, previous: withPrevious(current), stale: err.message };
   }

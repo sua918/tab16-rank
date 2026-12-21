@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "탭 16픽셀 순위표 — 파비콘과 탭 제목으로 보는 GenRank 주간 AI 추천 순위",
-  "engines": { "node": ">=20.12" },
+  "engines": { "node": "24.x" },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
     "demo": "node scripts/demo.mjs",

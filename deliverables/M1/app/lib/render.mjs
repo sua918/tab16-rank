@@ -48,7 +48,18 @@ button{background:var(--fg);color:var(--bg);font-weight:600;cursor:pointer}
 @media(max-width:26rem){.card{grid-template-columns:1fr}}
 `;
 
-function layout({ title, description, body, tabData }) {
+// meta: { url, image } 절대 주소. 검색·공유용 canonical, og, twitter 태그를 만든다.
+function layout({ title, description, body, tabData, meta = {} }) {
+  const head = [
+    meta.url && `<link rel="canonical" href="${esc(meta.url)}">`,
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="탭 16픽셀 순위표">',
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(description)}">`,
+    meta.url && `<meta property="og:url" content="${esc(meta.url)}">`,
+    meta.image && `<meta property="og:image" content="${esc(meta.image)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">`,
+    `<meta name="twitter:card" content="${meta.image ? 'summary_large_image' : 'summary'}">`,
+  ].filter(Boolean).join('\n');
   const data = tabData ? `<script type="application/json" id="tab16-data">${JSON.stringify(tabData).replace(/</g, '\\u003c')}</script>\n<script src="/static/tab.js" defer></script>` : '';
   return `<!doctype html>
 <html lang="ko">
@@ -57,6 +68,7 @@ function layout({ title, description, body, tabData }) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+${head}
 <style>${CSS}</style>
 </head>
 <body>
@@ -68,10 +80,10 @@ ${data}
 </html>`;
 }
 
-export function renderBrandPage({ brand, category, current, previous, stale, mock }) {
+export function renderBrandPage({ brand, category, current, previous, stale, mock, meta }) {
   const d = describe(current, previous);
-  const title = `${d.mark} · ${current.rank}위 · ${shortWeek(current.week)}`;
   const name = current.name || brand;
+  const title = `${d.mark} · ${current.rank}위 · ${shortWeek(current.week)} · ${name}`;
   const body = `
 ${mock ? '<p class="mock">모의 데이터입니다. 이 화면의 순위는 GenRank.com 실제 측정값이 아니라 API 문서의 응답 형식에 맞춘 예시 응답(fixtures/mock)입니다.</p>' : ''}
 ${stale ? `<p class="stale">${esc(stale)} 마지막으로 저장한 응답(${esc(current.fetchedAt)})을 보여 드립니다.</p>` : ''}
@@ -91,7 +103,7 @@ ${!stale && current.apiStaleAt ? `<p class="stale">GenRank 색인이 제때 응�
   ${current.total != null ? `<dt>순위 범위</dt><dd>이 카테고리 ${current.total}개 브랜드 중</dd>` : ''}
   ${current.score != null ? `<dt>GenRank 점수</dt><dd>${esc(current.score)} (같은 카테고리·같은 주 안에서만 비교)</dd>` : ''}
   ${current.methodologyVersion ? `<dt>측정 방법 버전</dt><dd>${esc(current.methodologyVersion)}</dd>` : ''}
-  <dt>원본</dt><dd><a href="${esc(current.pageUrl)}" rel="noopener">GenRank.com에서 보기</a></dd>
+  <dt>원본</dt><dd><a href="${esc(current.pageUrl)}" rel="noopener">GenRank.com에서 ${esc(name)} 보기</a></dd>
 </dl>
 <p class="source">출처: GenRank.com</p>
 <p class="note">이 순위는 GenRank.com이 측정한 AI 추천 순위이며, 품질 순위나 판매 순위가 아닙니다.</p>
@@ -101,28 +113,31 @@ ${!stale && current.apiStaleAt ? `<p class="stale">GenRank 색인이 제때 응�
     description: `${name} ${current.categoryName || category} AI 추천 순위 ${current.rank}위 (${current.week} 주). ${d.sentence} 출처: GenRank.com`,
     body,
     tabData: { rank: current.rank, dir: d.dir },
+    meta,
   });
 }
 
-export function renderMessagePage({ title, heading, message }) {
+export function renderMessagePage({ title, heading, message, meta }) {
   return layout({
     title,
     description: message,
+    meta,
     body: `<h1>${esc(heading)}</h1>\n<p>${esc(message)}</p>\n<p><a href="/">브랜드 주소 다시 입력하기</a></p>\n<p class="source">출처: GenRank.com</p>`,
   });
 }
 
-export function renderHome({ mock, samples }) {
+export function renderHome({ mock, samples, meta }) {
   const links = samples.length
     ? `<p>바로 열어 보기: ${samples.map((s) => `<a href="${esc(s)}">${esc(s)}</a>`).join(' · ')}</p>`
     : '';
   return layout({
     title: '탭 16픽셀 순위표',
     description: '브랜드 주소를 탭으로 고정해 두면 파비콘과 탭 제목만으로 이번 주 AI 추천 순위와 오르내림이 보입니다. 출처: GenRank.com',
+    meta,
     body: `<h1>탭 16픽셀 순위표</h1>
 <p>브랜드 주소를 탭으로 고정해 두면 파비콘과 탭 제목만으로 이번 주 AI 추천 순위와 오르내림이 보입니다.</p>
 ${mock ? '<p class="mock">모의 데이터로 실행 중입니다. 아래 순위는 GenRank 실제 측정값이 아닙니다.</p>' : ''}
-<p class="note">주소 형식은 <code>/brand/브랜드/카테고리</code>입니다. 브랜드는 GenRank.com API의 브랜드 slug(예: dental-a), 카테고리는 카테고리 key(예: services-health-dental)입니다.</p>
+<p class="note">주소 형식은 <code>/brand/브랜드/카테고리</code>입니다. 브랜드는 GenRank.com의 브랜드 slug(예: 에버노트, notion-2), 카테고리는 카테고리 key(예: software-productivity-notes)입니다. 영어 색인은 주소 끝에 <code>?lang=en</code>을 붙입니다.</p>
 ${links}
 <form action="/go" method="get">
   <label>브랜드 <input name="brand" required maxlength="60" autocomplete="off"></label>
