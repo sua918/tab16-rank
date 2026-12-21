@@ -1,0 +1,5 @@
+{
+  "sample-coffee/cafe": { "brand": { "slug": "sample-coffee", "name": "샘플커피(모의)" }, "category": "cafe", "rank": 7, "index": 66.9, "url": "https://genrank.com/" },
+  "sample-tea/cafe": { "brand": { "slug": "sample-tea", "name": "샘플티(모의)" }, "category": "cafe", "rank": 15, "index": 44.1, "url": "https://genrank.com/" },
+  "sample-bakery/cafe": { "brand": { "slug": "sample-bakery", "name": "샘플베이커리(모의)" }, "category": "cafe", "rank": 3, "index": 80.9, "url": "https://genrank.com/" }
+}

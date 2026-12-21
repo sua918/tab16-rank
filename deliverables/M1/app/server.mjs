@@ -1,0 +1,81 @@
+// 탭 16픽셀 순위표 서버. 외부 의존성 없이 Node 내장 http만 사용한다.
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { GenRankError, getRank, isMockUpstream } from './lib/genrank.mjs';
+import { renderBrandPage, renderHome, renderMessagePage } from './lib/render.mjs';
+
+const TAB_JS = fileURLToPath(new URL('./public/tab.js', import.meta.url));
+// 주소 조각: 글자·숫자·하이픈·밑줄·점·공백, 60자 이하. 점만으로 된 값은 받지 않는다.
+const SEGMENT = /^(?!\.+$)[\p{L}\p{N}\-_. ]{1,60}$/u;
+
+function send(res, status, body, type = 'text/html; charset=utf-8', extra = {}) {
+  res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra });
+  res.end(body);
+}
+
+function decode(segment) {
+  try {
+    const value = decodeURIComponent(segment).trim();
+    return SEGMENT.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+const STATUS = { config: 503, not_found: 404, upstream: 502, timeout: 504, shape: 502 };
+
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method Not Allowed', 'text/plain; charset=utf-8');
+
+  if (url.pathname === '/') {
+    const samples = (process.env.DEMO_SAMPLE_PATHS || '').split(',').filter(Boolean);
+    return send(res, 200, renderHome({ mock: isMockUpstream(), samples }));
+  }
+  if (url.pathname === '/static/tab.js') {
+    return send(res, 200, await readFile(TAB_JS), 'text/javascript; charset=utf-8');
+  }
+  if (url.pathname === '/go') {
+    const brand = decode(encodeURIComponent(url.searchParams.get('brand') || ''));
+    const category = decode(encodeURIComponent(url.searchParams.get('category') || ''));
+    if (!brand || !category) {
+      return send(res, 400, renderMessagePage({ title: '주소를 확인해 주세요', heading: '브랜드와 카테고리를 확인해 주세요', message: '브랜드와 카테고리는 글자·숫자·하이픈으로 60자 이하로 입력합니다.' }));
+    }
+    return send(res, 302, '', 'text/plain; charset=utf-8', { location: `/brand/${encodeURIComponent(brand)}/${encodeURIComponent(category)}` });
+  }
+
+  const match = url.pathname.match(/^\/brand\/([^/]+)\/([^/]+)\/?$/);
+  if (match) {
+    const brand = decode(match[1]);
+    const category = decode(match[2]);
+    if (!brand || !category) {
+      return send(res, 400, renderMessagePage({ title: '주소를 확인해 주세요', heading: '브랜드 주소 형식이 맞지 않습니다', message: '주소는 /brand/브랜드/카테고리 형식이며, 각 항목은 글자·숫자·하이픈으로 60자 이하입니다.' }));
+    }
+    try {
+      const result = await getRank(brand, category);
+      return send(res, 200, renderBrandPage({ brand, category, ...result, mock: isMockUpstream() }));
+    } catch (err) {
+      if (!(err instanceof GenRankError)) throw err;
+      return send(res, STATUS[err.code] || 502, renderMessagePage({ title: `순위를 불러오지 못했습니다 · ${brand}`, heading: `${brand} · ${category} 순위를 불러오지 못했습니다`, message: err.message }));
+    }
+  }
+
+  return send(res, 404, renderMessagePage({ title: '페이지를 찾을 수 없습니다', heading: '페이지를 찾을 수 없습니다', message: '주소는 /brand/브랜드/카테고리 형식입니다.' }));
+}
+
+export function createApp() {
+  return http.createServer((req, res) => {
+    handle(req, res).catch((err) => {
+      // 내부 오류 메시지는 화면에 싣지 않는다.
+      console.error('[tab16] 요청 처리 실패:', err?.message);
+      if (!res.headersSent) send(res, 500, renderMessagePage({ title: '서버 오류', heading: '서버에서 오류가 발생했습니다', message: '잠시 후 다시 열어 주세요.' }));
+      else res.end();
+    });
+  });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT || 3016);
+  createApp().listen(port, () => console.log(`[tab16] http://localhost:${port}`));
+}
