@@ -36,6 +36,7 @@ dt{color:var(--sub)}dd{margin:0}
 .source{margin:1.5rem 0 0;font-weight:600}
 .note{color:var(--sub);font-size:.85rem;margin:.5rem 0 0}
 form{display:grid;gap:.75rem;margin:1.5rem 0}
+form label{display:grid;gap:.25rem}
 input,button{font:inherit;padding:.6rem .7rem;border:1px solid var(--line);background:transparent;color:inherit;border-radius:.3rem}
 button{background:var(--fg);color:var(--bg);font-weight:600;cursor:pointer}
 @media(max-width:26rem){.card{grid-template-columns:1fr}}
@@ -104,14 +105,16 @@ export function renderMessagePage({ title, heading, message }) {
 
 export function renderHome({ mock, samples }) {
   const links = samples.length
-    ? `<p class="mock">모의 데이터로 실행 중입니다. 예시 주소: ${samples.map((s) => `<a href="${esc(s)}">${esc(s)}</a>`).join(' · ')}</p>`
+    ? `<p>바로 열어 보기: ${samples.map((s) => `<a href="${esc(s)}">${esc(s)}</a>`).join(' · ')}</p>`
     : '';
   return layout({
     title: '탭 16픽셀 순위표',
     description: '브랜드 주소를 탭으로 고정해 두면 파비콘과 탭 제목만으로 이번 주 AI 추천 순위와 오르내림이 보입니다. 출처: GenRank.com',
     body: `<h1>탭 16픽셀 순위표</h1>
 <p>브랜드 주소를 탭으로 고정해 두면 파비콘과 탭 제목만으로 이번 주 AI 추천 순위와 오르내림이 보입니다.</p>
-${mock ? links : ''}
+${mock ? '<p class="mock">모의 데이터로 실행 중입니다. 아래 순위는 GenRank 실제 측정값이 아닙니다.</p>' : ''}
+<p class="note">주소 형식은 <code>/brand/브랜드/카테고리</code>입니다. 브랜드와 카테고리는 GenRank.com 주소에 쓰이는 이름(글자·숫자·하이픈, 60자 이하)을 그대로 입력합니다.</p>
+${links}
 <form action="/go" method="get">
   <label>브랜드 <input name="brand" required maxlength="60" autocomplete="off"></label>
   <label>카테고리 <input name="category" required maxlength="60" autocomplete="off"></label>

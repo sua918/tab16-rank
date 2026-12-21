@@ -71,7 +71,9 @@ check('잘못된 주소 조각은 400', (await get('/brand/a%3Cscript%3E/cafe'))
 check('입력 폼은 브랜드 주소로 이동', (await get('/go?brand=sample-tea&category=cafe')).headers.get('location') === '/brand/sample-tea/cafe');
 const tabJs = await get('/static/tab.js');
 check('파비콘 스크립트 제공', tabJs.status === 200 && tabJs.text.includes('toDataURL'));
-await get('/');
+process.env.DEMO_SAMPLE_PATHS = '/brand/sample-coffee/cafe';
+const home = await get('/');
+check('첫 화면에 입력 형식 안내와 예시 링크', home.text.includes('<code>/brand/브랜드/카테고리</code>') && home.text.includes('<a href="/brand/sample-coffee/cafe">'));
 
 process.env.GENRANK_API_KEY = 'x'.repeat(8); // 틀린 키 → 모의 서버 401
 const stale = await get('/brand/sample-coffee/cafe');
