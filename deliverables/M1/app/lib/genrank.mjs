@@ -106,7 +106,8 @@ async function fetchCurrent(brand, category) {
     categoryName: rk.body.category?.name_ko || category,
     methodologyVersion: rk.body.methodology_version || null,
     apiStaleAt: rk.staleAt || hist.staleAt || null,
-    pageUrl: (c.pageUrlTemplate && safeHttpUrl(c.pageUrlTemplate.replaceAll('{brand}', encodeURIComponent(row.slug || brand)).replaceAll('{category}', encodeURIComponent(category)))) || 'https://www.genrank.com/',
+    // 문서와 2026-12-22 실제 응답에는 공개 페이지 주소 필드가 없다. 응답에 url이 생기면 그 값을 먼저 쓴다.
+    pageUrl: safeHttpUrl(row.url || entity.url || '') || (c.pageUrlTemplate && safeHttpUrl(c.pageUrlTemplate.replaceAll('{brand}', encodeURIComponent(row.slug || brand)).replaceAll('{category}', encodeURIComponent(category)))) || 'https://www.genrank.com/',
     fetchedAt: new Date().toISOString(),
   };
 }

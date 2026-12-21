@@ -23,6 +23,9 @@ function decode(segment) {
   }
 }
 
+// 첫 화면 기본 예시: 2026-12-22 실제 API(/categories/software-productivity-notes/rankings)로 확인한 브랜드 slug
+const REAL_SAMPLES = ['/brand/에버노트/software-productivity-notes', '/brand/notebooklm-2/software-productivity-notes', '/brand/notion-2/software-productivity-notes'];
+
 const STATUS = { config: 503, not_found: 404, rate: 429, upstream: 502, timeout: 504, shape: 502 };
 
 async function handle(req, res) {
@@ -30,7 +33,7 @@ async function handle(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method Not Allowed', 'text/plain; charset=utf-8');
 
   if (url.pathname === '/') {
-    const samples = (process.env.DEMO_SAMPLE_PATHS || '').split(',').filter(Boolean);
+    const samples = process.env.DEMO_SAMPLE_PATHS ? process.env.DEMO_SAMPLE_PATHS.split(',').filter(Boolean) : REAL_SAMPLES;
     return send(res, 200, renderHome({ mock: isMockUpstream(), samples }));
   }
   if (url.pathname === '/static/tab.js') {
