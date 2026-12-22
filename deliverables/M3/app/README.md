@@ -24,7 +24,7 @@ Node.js 22.9 이상(배포 설정은 24.x)이 필요하고, 설치할 의존성�
 
 키 없이 확인하려면 `npm run demo`를 실행하고 http://localhost:3016 을 엽니다. API 문서의 응답 형식을 따르는 모의 GenRank 서버와 앱 서버가 함께 실행되고, 화면에 모의 데이터라고 표시됩니다. 모의 API는 2026-12-13 주까지 측정이 끝난 상태로 시작합니다. 탭을 열어 둔 채 http://127.0.0.1:4016/__mock?week=2026-12-20 을 열면 새 측정 주가 끝난 것처럼 바뀌고, 열린 탭의 파비콘과 제목이 몇 초 안에 새로 고침 없이 바뀝니다. 저장된 응답을 직접 바꿔 보려면 `DATA_DIR=<데모가 출력한 저장 위치> npm run force-week -- sample-tea sample-cafe 2026-12-27 11 15`를 실행합니다.
 
-실제 API로 실행하려면 환경 변수 템플릿 `env.example`을 `.env`로 복사해 `GENRANK_API_KEY`를 채운 뒤 `npm start`를 실행합니다. `.env`는 `.gitignore` 대상이고, 키는 저장소에 넣지 않습니다.
+실제 API로 실행하려면 환경 변수 템플릿 `.env.example`을 `.env`로 복사해 `GENRANK_API_KEY`를 채운 뒤 `npm start`를 실행합니다. `.env`는 `.gitignore` 대상이고, 키는 저장소에 넣지 않습니다.
 
 자동 확인은 `npm run verify`입니다(모의 데이터와 모의 KV, 실제 API 호출 없음).
 

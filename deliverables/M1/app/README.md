@@ -14,7 +14,7 @@ Node.js 22.9 이상(배포 설정은 24.x)이 필요하고, 설치할 의존성�
 
 키 없이 모의 데이터로 확인하려면 `npm run demo`를 실행하고 http://localhost:3016 을 엽니다. API 문서의 응답 형식을 따르는 모의 GenRank 서버와 앱 서버가 함께 실행되고, 화면에 모의 데이터라고 표시됩니다.
 
-실제 API로 실행하려면 환경 변수 템플릿 `env.example`(같은 내용의 `.env.example`도 있음)을 `.env`로 복사해 `GENRANK_API_KEY`를 채운 뒤 `npm start`를 실행합니다. `.env`는 `.gitignore` 대상이고, 키는 저장소에 넣지 않습니다.
+실제 API로 실행하려면 환경 변수 템플릿 `.env.example`을 `.env`로 복사해 `GENRANK_API_KEY`를 채운 뒤 `npm start`를 실행합니다. `.env`는 `.gitignore` 대상이고, 키는 저장소에 넣지 않습니다.
 
 완료 기준 자동 확인은 `npm run verify`입니다(모의 데이터, 실제 API 호출 없음).
 
