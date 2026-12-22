@@ -1,0 +1,180 @@
+{
+  "meta": {
+    "generated_at": "2026-12-20T15:00:00.000Z",
+    "methodology_version": "7.1"
+  },
+  "category": {
+    "key": "sample-cafe",
+    "name_ko": "카페(모의)",
+    "name_en": "Cafe (mock)",
+    "level": 2,
+    "geo_mode": "country"
+  },
+  "week_start": "2026-12-20",
+  "previous_week": "2026-12-13",
+  "methodology_version": "7.1",
+  "total": 20,
+  "offset": 0,
+  "rankings": [
+    {
+      "id": "mock-sample-donut",
+      "slug": "sample-donut",
+      "name": "샘플도넛(모의)",
+      "rank": 1,
+      "score": 64.2,
+      "previous_rank": 1
+    },
+    {
+      "id": "mock-sample-scone",
+      "slug": "sample-scone",
+      "name": "샘플스콘(모의)",
+      "rank": 2,
+      "score": 56.7,
+      "previous_rank": 4
+    },
+    {
+      "id": "mock-sample-bakery",
+      "slug": "sample-bakery",
+      "name": "샘플베이커리(모의)",
+      "rank": 3,
+      "score": 48.9,
+      "previous_rank": 3
+    },
+    {
+      "id": "mock-sample-latte",
+      "slug": "sample-latte",
+      "name": "샘플라떼(모의)",
+      "rank": 4,
+      "score": 43.1,
+      "previous_rank": 2
+    },
+    {
+      "id": "mock-sample-mocha",
+      "slug": "sample-mocha",
+      "name": "샘플모카(모의)",
+      "rank": 5,
+      "score": 38.2,
+      "previous_rank": 6
+    },
+    {
+      "id": "mock-sample-waffle",
+      "slug": "sample-waffle",
+      "name": "샘플와플(모의)",
+      "rank": 6,
+      "score": 33.9,
+      "previous_rank": 5
+    },
+    {
+      "id": "mock-sample-coffee",
+      "slug": "sample-coffee",
+      "name": "샘플커피(모의)",
+      "rank": 7,
+      "score": 28.9,
+      "previous_rank": 9
+    },
+    {
+      "id": "mock-sample-ade",
+      "slug": "sample-ade",
+      "name": "샘플에이드(모의)",
+      "rank": 8,
+      "score": 25.6,
+      "previous_rank": 7
+    },
+    {
+      "id": "mock-sample-cream",
+      "slug": "sample-cream",
+      "name": "샘플크림(모의)",
+      "rank": 9,
+      "score": 22.8,
+      "previous_rank": 8
+    },
+    {
+      "id": "mock-sample-muffin",
+      "slug": "sample-muffin",
+      "name": "샘플머핀(모의)",
+      "rank": 10,
+      "score": 20.4,
+      "previous_rank": 11
+    },
+    {
+      "id": "mock-sample-bingsu",
+      "slug": "sample-bingsu",
+      "name": "샘플빙수(모의)",
+      "rank": 11,
+      "score": 17,
+      "previous_rank": 10
+    },
+    {
+      "id": "mock-sample-cookie",
+      "slug": "sample-cookie",
+      "name": "샘플쿠키(모의)",
+      "rank": 12,
+      "score": 15.1,
+      "previous_rank": 13
+    },
+    {
+      "id": "mock-sample-brew",
+      "slug": "sample-brew",
+      "name": "샘플브루(모의)",
+      "rank": 13,
+      "score": 13.6,
+      "previous_rank": 14
+    },
+    {
+      "id": "mock-sample-gelato",
+      "slug": "sample-gelato",
+      "name": "샘플젤라또(모의)",
+      "rank": 14,
+      "score": 12.3,
+      "previous_rank": 15
+    },
+    {
+      "id": "mock-sample-tea",
+      "slug": "sample-tea",
+      "name": "샘플티(모의)",
+      "rank": 15,
+      "score": 10,
+      "previous_rank": 12
+    },
+    {
+      "id": "mock-sample-toast",
+      "slug": "sample-toast",
+      "name": "샘플토스트(모의)",
+      "rank": 16,
+      "score": 8.9,
+      "previous_rank": 16
+    },
+    {
+      "id": "mock-sample-bagel",
+      "slug": "sample-bagel",
+      "name": "샘플베이글(모의)",
+      "rank": 17,
+      "score": 8.2,
+      "previous_rank": 17
+    },
+    {
+      "id": "mock-sample-juice",
+      "slug": "sample-juice",
+      "name": "샘플주스(모의)",
+      "rank": 18,
+      "score": 7.5,
+      "previous_rank": null
+    },
+    {
+      "id": "mock-sample-macaron",
+      "slug": "sample-macaron",
+      "name": "샘플마카롱(모의)",
+      "rank": 19,
+      "score": 5.8,
+      "previous_rank": 18
+    },
+    {
+      "id": "mock-sample-smoothie",
+      "slug": "sample-smoothie",
+      "name": "샘플스무디(모의)",
+      "rank": 20,
+      "score": 5.2,
+      "previous_rank": 19
+    }
+  ]
+}
