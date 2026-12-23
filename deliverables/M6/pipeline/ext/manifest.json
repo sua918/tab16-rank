@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "tab16 demo recorder helper",
+  "version": "1.0",
+  "description": "시연 영상 녹화용 임시 프로필에만 로드한다. 녹화 스크립트의 요청으로 탭을 고정한다.",
+  "permissions": ["tabs"],
+  "background": { "service_worker": "sw.js" }
+}

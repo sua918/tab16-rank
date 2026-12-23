@@ -1,0 +1,27 @@
+{
+  "mode": "test",
+  "note": "배포 주소가 나오기 전 로컬 모의 데이터로 파이프라인 전체를 확인하는 설정. 영상에 TEST 표시가 들어간다.",
+  "dsf": 2,
+  "seed": 7,
+  "main": {
+    "app": { "type": "mock", "port": 3016, "mockPort": 4016, "startWeek": "2026-12-20", "tabPollMs": 600000 },
+    "query": "샘플커피",
+    "brand": "sample-coffee",
+    "category": "sample-cafe",
+    "clickGenRankLink": false,
+    "categoryClickBrand": "sample-scone",
+    "neighborsVia": "links"
+  },
+  "refresh": {
+    "app": { "type": "mock", "port": 3017, "mockPort": 4017, "startWeek": "2026-12-13", "tabPollMs": 2000 },
+    "brand": "sample-coffee",
+    "category": "sample-cafe",
+    "above": "sample-cream",
+    "below": "sample-bingsu",
+    "toWeek": "2026-12-20"
+  },
+  "endcard": {
+    "url": "배포 주소(배포 후 입력)",
+    "repo": "github.com/sua918/contest-20261221-f19c10"
+  }
+}
