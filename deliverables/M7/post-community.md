@@ -10,8 +10,8 @@
 
 탭을 고정해 두면 16×16 파비콘 숫자와 탭 제목 한 줄로 브랜드의 이번 주 AI 추천 순위와 오르내림을 보여 주는 웹 서비스를 만들었습니다. GenRank.com 개발·영상 공모전 2027 개발 트랙 참가작입니다.
 
-- 써 보기: {배포 주소}
-- 저장소: https://github.com/sua918/contest-20261221-f19c10
+- 써 보기: https://tab16-rank.vercel.app
+- 저장소: https://github.com/sua918/tab16-rank
 - 시연 영상: {시연 영상 주소}
 
 **만든 이유**

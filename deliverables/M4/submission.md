@@ -24,12 +24,14 @@
 
 | 칸 | 값 |
 | --- | --- |
-| 배포 주소 | 배포 후 입력(아직 없음, 사용자 확인 필요) |
-| GitHub 커밋 주소 | `https://github.com/sua918/contest-20261221-f19c10/commit/<커밋 SHA>` 형식. push한 뒤 main 최신 커밋의 SHA를 넣습니다(`git rev-parse origin/main`). |
+| 배포 주소 | https://tab16-rank.vercel.app |
+| GitHub 커밋 주소 | `https://github.com/sua918/tab16-rank/commit/<커밋 SHA>` 형식. push한 뒤 main 최신 커밋의 SHA를 넣습니다(`git rev-parse origin/main`). |
 | 시연 영상 주소 | 1차 제출에는 없음. 영상을 올린 뒤 재제출 |
 | 사용한 AI 도구·외부 자료 | 저장소 README의 "사용한 AI 도구와 사용 범위", "외부 자료의 출처와 사용 범위" |
 
 ## 1차 제출 순서 (사용자 작업)
+
+2026-12-23 기준으로 1·2·3번은 끝났습니다. 공개 저장소는 https://github.com/sua918/tab16-rank 이고, 배포 주소는 https://tab16-rank.vercel.app 입니다.
 
 1. 이 브랜치를 main에 합치고 GitHub에 push합니다.
 2. GitHub 저장소 Settings → General → Danger Zone → Change visibility에서 Public으로 바꿉니다. 결과 발표일(2027-01-19)까지 공개로 둡니다.

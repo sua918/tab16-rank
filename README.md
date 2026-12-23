@@ -4,7 +4,7 @@
 
 GenRank.com 개발·영상 공모전 2027 개발 트랙 참가작입니다.
 
-- 배포 주소: 배포 후 입력(아직 배포하지 않았습니다)
+- 배포 주소: https://tab16-rank.vercel.app
 - 코드: [`deliverables/M3/app`](deliverables/M3/app) (최신 앱. `deliverables/M1/app`은 첫 마일스톤 기록)
 - 데이터: GenRank.com API v2. 순위는 GenRank.com이 AI 서비스에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 낸 AI 추천 순위이며, 품질 순위나 판매 순위가 아닙니다. 협찬·광고는 없습니다.
 
