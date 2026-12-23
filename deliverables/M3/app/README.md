@@ -1,8 +1,50 @@
-# 탭 16픽셀 순위표
+# 탭 16픽셀 순위표 · 앱
+
+[![Live](https://img.shields.io/badge/live-tab16--rank.vercel.app-2ea44f?logo=vercel&logoColor=white)](https://tab16-rank.vercel.app)
+![Node.js](https://img.shields.io/badge/Node.js-22.9%2B-339933?logo=nodedotjs&logoColor=white)
+![npm dependencies](https://img.shields.io/badge/npm%20dependencies-0-2ea44f)
+
+> 브랜드 탭을 고정해 두면 파비콘 숫자와 탭 제목이 매주 그 브랜드의 AI 추천 순위로 바뀌는 웹 서비스의 실행 코드입니다. 출처: GenRank.com
 
 브랜드를 넣고 열린 탭을 고정해 두면, 파비콘 숫자와 탭 제목이 매주 그 브랜드의 AI 추천 순위와 오르내림으로 바뀝니다. 탭을 열어 두지 않은 사람도 주소만 열면 이번 주에 누구를 추월했고 누구에게 밀렸는지, 바로 위·아래 브랜드와 지수 차이가 얼마인지 읽을 수 있습니다. 출처: GenRank.com
 
-배포 주소: https://tab16-rank.vercel.app
+배포 주소: https://tab16-rank.vercel.app · 시연 영상: https://youtu.be/SLg6RCFPeyA · 작품 소개: [저장소 README](../../../README.md)
+
+## 목차
+
+- [실행](#실행)
+- [주소](#주소)
+- [설정](#설정)
+- [사용하는 GenRank.com API 경로](#사용하는-genrankcom-api-경로)
+- [응답 저장과 갱신](#응답-저장과-갱신)
+- [순위 변동 근거 계산](#순위-변동-근거-계산)
+- [배포(Vercel)](#배포vercel)
+- [구조](#구조)
+- [사용한 AI 도구](#사용한-ai-도구)
+
+## 실행
+
+Node.js 22.9 이상(배포 설정은 24.x)이 필요하고, 설치할 의존성은 없습니다.
+
+```bash
+# 키 없이 확인: 모의 GenRank API와 앱을 함께 실행
+npm run demo            # http://localhost:3016
+
+# 실제 API로 실행
+cp .env.example .env    # GENRANK_API_KEY 값을 채웁니다
+npm start               # http://localhost:3016
+
+# 자동 확인
+npm run verify                             # 모의 데이터·모의 KV, 실제 API 호출 없음
+npm run verify:browser                     # 설치된 Chrome에서 옆 브랜드 버튼이 팝업 차단 없이 두 탭을 여는지 확인
+npm run verify:browser -- --browser edge   # 같은 확인을 Edge로
+```
+
+`npm run demo`는 API 문서의 응답 형식을 따르는 모의 GenRank 서버와 앱 서버를 함께 실행하고, 화면에 모의 데이터라고 표시합니다. 모의 API는 2026-12-13 주까지 측정이 끝난 상태로 시작합니다. 탭을 열어 둔 채 http://127.0.0.1:4016/__mock?week=2026-12-20 을 열면 새 측정 주가 끝난 것처럼 바뀌고, 열린 탭의 파비콘과 제목이 몇 초 안에 새로 고침 없이 바뀝니다. 저장된 응답을 직접 바꿔 보려면 `DATA_DIR=<데모가 출력한 저장 위치> npm run force-week -- sample-tea sample-cafe 2026-12-27 11 15`를 실행합니다.
+
+실제 API로 실행할 때 `.env`는 `.gitignore` 대상이고, 키는 저장소에 넣지 않습니다.
+
+`npm run verify:browser`는 깨끗한 임시 프로필의 Chrome(또는 Edge)을 팝업 차단을 켠 채 띄우고, 마우스 클릭·Ctrl+클릭·가운데 클릭·모바일 터치로 버튼을 두 번 눌러 위·아래 브랜드 탭이 하나씩 열리는지 확인합니다. 브라우저 경로는 `BROWSER_PATH`로 지정하고, 창을 띄워 보려면 `--headed`를 붙입니다.
 
 ## 주소
 
@@ -18,15 +60,24 @@
 
 예: `/brand/에버노트/software-productivity-notes`, `/brand/notion-2`, `/category/software-productivity-notes`. 영어 색인은 주소 끝에 `?lang=en`을 붙입니다.
 
-## 실행
+## 설정
 
-Node.js 22.9 이상(배포 설정은 24.x)이 필요하고, 설치할 의존성은 없습니다.
+값은 로컬에서는 `.env`, 배포에서는 Vercel Environment Variables에 넣습니다. `GENRANK_API_KEY` 말고는 모두 생략할 수 있습니다.
 
-키 없이 확인하려면 `npm run demo`를 실행하고 http://localhost:3016 을 엽니다. API 문서의 응답 형식을 따르는 모의 GenRank 서버와 앱 서버가 함께 실행되고, 화면에 모의 데이터라고 표시됩니다. 모의 API는 2026-12-13 주까지 측정이 끝난 상태로 시작합니다. 탭을 열어 둔 채 http://127.0.0.1:4016/__mock?week=2026-12-20 을 열면 새 측정 주가 끝난 것처럼 바뀌고, 열린 탭의 파비콘과 제목이 몇 초 안에 새로 고침 없이 바뀝니다. 저장된 응답을 직접 바꿔 보려면 `DATA_DIR=<데모가 출력한 저장 위치> npm run force-week -- sample-tea sample-cafe 2026-12-27 11 15`를 실행합니다.
-
-실제 API로 실행하려면 환경 변수 템플릿 `.env.example`을 `.env`로 복사해 `GENRANK_API_KEY`를 채운 뒤 `npm start`를 실행합니다. `.env`는 `.gitignore` 대상이고, 키는 저장소에 넣지 않습니다.
-
-자동 확인은 `npm run verify`입니다(모의 데이터와 모의 KV, 실제 API 호출 없음). 설치된 Chrome·Edge에서 옆 브랜드 버튼이 팝업 차단 없이 두 탭을 여는지는 `npm run verify:browser`(Edge는 `npm run verify:browser -- --browser edge`)로 확인합니다.
+| 이름 | 기본값 | 설명 |
+| --- | --- | --- |
+| `GENRANK_API_KEY` | 없음(필수) | GenRank.com API 키. 서버에서만 읽고 브라우저로 보내지 않습니다. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | 없음 | Upstash Redis REST 주소와 토큰. `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`도 읽습니다. 없으면 로컬 파일에 저장합니다. |
+| `PUBLIC_BASE_URL` | 요청의 Host로 만든 주소 | canonical, og:image, robots.txt, sitemap에 쓰는 공개 주소 |
+| `GENRANK_LANGUAGE` | `ko` | 기본 색인 언어(`ko` 또는 `en`). 주소의 `?lang=`이 있으면 그 값을 씁니다. |
+| `GENRANK_API_BASE` | `https://www.genrank.com/api/v2` | API 기본 주소 |
+| `GENRANK_TIMEOUT_MS` | `8000` | API 응답을 기다리는 시간(밀리초) |
+| `RUNS_CHECK_MS`, `SUNDAY_RUNS_CHECK_MS` | 15분, 60분 | `/runs` 확인 간격(평일, 일요일 KST) |
+| `API_PER_MINUTE`, `SUNDAY_API_PER_MINUTE` | `25`, `8` | 서버 인스턴스 하나의 분당 API 호출 상한(평일, 일요일 KST) |
+| `TAB_POLL_MS` | 10분 | 열린 탭이 `/tab/...json`을 확인하는 간격 |
+| `DEMO_SAMPLE_PATHS` | 코드에 적은 실제 예시 주소 4개 | 첫 화면 아래와 sitemap에 넣을 주소(쉼표로 구분) |
+| `DATA_DIR` | `./data`(Vercel은 임시 폴더의 `tab16`) | 로컬 파일 저장 위치 |
+| `PORT` | `3016` | 로컬 서버 포트 |
 
 ## 사용하는 GenRank.com API 경로
 
@@ -63,19 +114,21 @@ API 문서: https://www.genrank.com/api/v2/docs.md (API 2.12.1 기준). 기본 �
 
 ## 구조
 
-- `server.mjs` 라우팅, 오류 안내, robots·sitemap·og 이미지
-- `api/index.mjs`, `vercel.json` Vercel 배포 진입점
-- `lib/genrank.mjs` API 호출, 저장 응답 우선 사용, `/runs` 확인, 분당 상한
-- `lib/kv.mjs` KV(Upstash REST)·파일 저장소
-- `lib/analysis.mjs` 추월·밀림·지수 차이 계산과 요약 문장
-- `lib/render.mjs`, `lib/paths.mjs` SSR HTML과 주소
-- `lib/og.mjs` og:image PNG 생성(의존성 없음)
-- `public/tab.js` 캔버스 파비콘, 열린 탭 자동 갱신, 옆 브랜드 탭 열기(브라우저로 나가는 유일한 스크립트)
-- `scripts/mock-upstream.mjs`, `fixtures/mock/` 모의 GenRank API 서버와 예시 응답(가상의 값)
-- `scripts/demo.mjs`, `scripts/verify.mjs`, `scripts/verify-browser.mjs`, `scripts/force-week.mjs` 데모, 자동 확인, 실제 브라우저 확인, 저장 응답 강제 변경
+| 경로 | 역할 |
+| --- | --- |
+| `server.mjs` | 라우팅, 오류 안내, robots·sitemap·og 이미지 |
+| `api/index.mjs`, `vercel.json` | Vercel 배포 진입점 |
+| `lib/genrank.mjs` | API 호출, 저장 응답 우선 사용, `/runs` 확인, 분당 상한 |
+| `lib/kv.mjs` | KV(Upstash REST)·파일 저장소 |
+| `lib/analysis.mjs` | 추월·밀림·지수 차이 계산과 요약 문장 |
+| `lib/render.mjs`, `lib/paths.mjs` | SSR HTML과 주소 |
+| `lib/og.mjs` | og:image PNG 생성(의존성 없음) |
+| `public/tab.js` | 캔버스 파비콘, 열린 탭 자동 갱신, 옆 브랜드 탭 열기(브라우저로 나가는 유일한 스크립트) |
+| `scripts/mock-upstream.mjs`, `fixtures/mock/` | 모의 GenRank API 서버와 예시 응답(가상의 값) |
+| `scripts/demo.mjs`, `scripts/verify.mjs`, `scripts/verify-browser.mjs`, `scripts/force-week.mjs` | 데모, 자동 확인, 실제 브라우저 확인, 저장 응답 강제 변경 |
 
 화면 스크래핑은 하지 않습니다. 순위는 GenRank.com이 측정한 AI 추천 순위이며 품질 순위나 판매 순위가 아닙니다. 협찬·광고는 없습니다.
 
 ## 사용한 AI 도구
 
-Claude Code(Claude Opus 5.5, M1은 Claude Fable 5.2도 사용)로 코드 작성, API 문서 대조, README·SUMMARY 작성, 자동 확인 스크립트 작성, Playwright를 이용한 화면 확인을 했습니다. 실제 API 키 발급과 배포는 사람이 합니다.
+Claude Code(Claude Opus 5.5, M1은 Claude Fable 5.2도 사용)로 코드 작성, API 문서 대조, README·SUMMARY 작성, 자동 확인 스크립트 작성, Playwright를 이용한 화면 확인을 했습니다. 실제 API 키 발급과 배포는 사람이 합니다. 도구별 사용 범위는 [저장소 README](../../../README.md#사용한-ai-도구와-사용-범위)에 있습니다.
