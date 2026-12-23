@@ -91,7 +91,7 @@ function cite(week, url, label = 'GenRank.com 원본') {
 
 function notices({ mock, stale, fetchedAt, apiStaleAt }) {
   return [
-    mock && '<p class="note"><b>모의 데이터</b>이 화면의 순위는 GenRank.com 실제 측정값이 아니라 API 문서의 응답 형식에 맞춘 가상의 예시 응답입니다.</p>',
+    mock && '<p class="note"><b>모의 데이터</b>이 화면의 순위는 API 문서의 응답 형식에 맞춘 가상의 예시 응답입니다.</p>',
     stale && `<p class="note"><b>저장된 응답</b>${esc(stale)} ${fetchedAt ? `${esc(fetchedAt.slice(0, 16).replace('T', ' '))}(UTC)에 저장한 ` : '저장한 '}응답을 보여 드립니다.</p>`,
     !stale && apiStaleAt && `<p class="note"><b>지연된 응답</b>GenRank 색인이 제때 응답하지 않아 ${esc(apiStaleAt)}에 계산된 응답입니다.</p>`,
   ].filter(Boolean).join('\n');
@@ -128,7 +128,7 @@ ${body}
 </main>
 <footer>
 <p class="src">출처: GenRank.com</p>
-<p>GenRank.com이 AI 서비스에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 낸 AI 추천 순위입니다. 품질 순위나 판매 순위가 아닙니다. 이 서비스에는 협찬·광고가 없습니다.</p>
+<p>GenRank.com이 AI 서비스에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 낸 AI 추천 순위입니다.</p>
 ${nav}
 </footer>
 ${data}<script src="/static/tab.js" defer></script>

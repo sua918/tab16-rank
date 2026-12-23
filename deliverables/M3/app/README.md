@@ -35,7 +35,7 @@ cp .env.example .env    # GENRANK_API_KEY 값을 채웁니다
 npm start               # http://localhost:3016
 
 # 자동 확인
-npm run verify                             # 모의 데이터·모의 KV, 실제 API 호출 없음
+npm run verify                             # 모의 데이터·모의 KV로 확인
 npm run verify:browser                     # 설치된 Chrome에서 옆 브랜드 버튼이 팝업 차단 없이 두 탭을 여는지 확인
 npm run verify:browser -- --browser edge   # 같은 확인을 Edge로
 ```
@@ -54,7 +54,7 @@ npm run verify:browser -- --browser edge   # 같은 확인을 Edge로
 | `/find?q=<브랜드 이름>` | GenRank.com 검색. 일치하는 브랜드가 하나면 바로 브랜드 주소로 이동 |
 | `/brand/<브랜드 slug>` | 브랜드가 순위에 오른 카테고리 목록과 이번 주 순위 |
 | `/brand/<브랜드 slug>/<카테고리 key>` | 고정해 둘 탭. 탭 제목 `▲2 · 7위 · 12/20 주 · 브랜드`, 캔버스 파비콘, 순위 변동 근거, 옆 브랜드 탭 열기 |
-| `/category/<카테고리 key>` | 카테고리 상위 10곳(색인 전체를 다시 보여 주지 않도록 10곳만) |
+| `/category/<카테고리 key>` | 카테고리 상위 10곳 |
 | `/tab/<slug>/<key>.json` | 열린 탭이 주기적으로 확인하는 주소(저장된 응답) |
 | `/og/...png`, `/robots.txt`, `/sitemap.xml` | 공유 그림, 검색 노출 |
 
@@ -66,7 +66,7 @@ npm run verify:browser -- --browser edge   # 같은 확인을 Edge로
 
 | 이름 | 기본값 | 설명 |
 | --- | --- | --- |
-| `GENRANK_API_KEY` | 없음(필수) | GenRank.com API 키. 서버에서만 읽고 브라우저로 보내지 않습니다. |
+| `GENRANK_API_KEY` | 없음(필수) | GenRank.com API 키. 서버에서만 읽습니다. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | 없음 | Upstash Redis REST 주소와 토큰. `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`도 읽습니다. 없으면 로컬 파일에 저장합니다. |
 | `PUBLIC_BASE_URL` | 요청의 Host로 만든 주소 | canonical, og:image, robots.txt, sitemap에 쓰는 공개 주소 |
 | `GENRANK_LANGUAGE` | `ko` | 기본 색인 언어(`ko` 또는 `en`). 주소의 `?lang=`이 있으면 그 값을 씁니다. |
@@ -127,7 +127,7 @@ API 문서: https://www.genrank.com/api/v2/docs.md (API 2.12.1 기준). 기본 �
 | `scripts/mock-upstream.mjs`, `fixtures/mock/` | 모의 GenRank API 서버와 예시 응답(가상의 값) |
 | `scripts/demo.mjs`, `scripts/verify.mjs`, `scripts/verify-browser.mjs`, `scripts/force-week.mjs` | 데모, 자동 확인, 실제 브라우저 확인, 저장 응답 강제 변경 |
 
-화면 스크래핑은 하지 않습니다. 순위는 GenRank.com이 측정한 AI 추천 순위이며 품질 순위나 판매 순위가 아닙니다. 협찬·광고는 없습니다.
+순위는 GenRank.com이 AI 서비스에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 낸 AI 추천 순위입니다.
 
 ## 사용한 AI 도구
 

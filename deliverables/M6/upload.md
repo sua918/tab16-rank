@@ -35,8 +35,7 @@ GenRank.com API(https://www.genrank.com/api/v2)로 브랜드의 이번 주·지�
 받은 응답은 저장해 두고, 새 측정 주가 완료되면 다시 받아 갱신합니다.
 
 [순위에 대해]
-영상의 순위는 GenRank.com이 AI 서비스 6곳(ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요)에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 낸 AI 추천 순위입니다. 품질 순위나 판매 순위가 아닙니다.
-영상의 에버노트는 예시 브랜드이며, 해당 브랜드와 관련이 없고 협찬·광고를 받지 않았습니다. GenRank.com이 특정 브랜드를 보증한다는 뜻이 아닙니다.
+영상의 순위는 GenRank.com이 AI 서비스 6곳(ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요)에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 낸 AI 추천 순위입니다.
 새 측정 주에 탭이 스스로 바뀌는 장면은 실제 전환을 기다릴 수 없어 로컬 모의 데이터(가상의 브랜드)로 재현했고, 영상에 "모의 데이터로 재현한 장면(로컬 실행)"이라고 표시했습니다. 실제 서비스에서는 측정 주가 확정된 뒤 최대 약 25분(일요일 약 70분) 안에 바뀝니다.
 
 출처: GenRank.com
@@ -44,13 +43,13 @@ GenRank.com API(https://www.genrank.com/api/v2)로 브랜드의 이번 주·지�
 
 [AI 도구 사용 범위]
 - Claude Code(Anthropic, 모델 Claude Fable 5.2, Claude Opus 5.5): 서비스 코드 작성, 모의 데이터·검증 스크립트 작성, 화면 확인(Playwright), README와 대본 초안 작성
-- 이 시연 영상: Claude Code(Claude Opus 5.5)가 잘 만든 제품 시연 영상 조사, 스토리보드와 자막 문구, 녹화·편집 스크립트를 작성했습니다. 화면은 실제 Chrome에서 배포 주소를 직접 조작해 녹화했고(스크립트로 조작), 편집은 ffmpeg로 했습니다. 합성 음성·AI 진행자·AI 생성 영상은 쓰지 않았습니다.
+- 이 시연 영상: Claude Code(Claude Opus 5.5)가 잘 만든 제품 시연 영상 조사, 스토리보드와 자막 문구, 녹화·편집 스크립트를 작성했습니다. 화면은 실제 Chrome에서 배포 주소를 직접 조작해 녹화했고(스크립트로 조작), 편집은 ffmpeg로 했습니다.
 - 자세한 사용 범위: 저장소 README의 "사용한 AI 도구와 사용 범위"
 
 [외부 자료]
 - 데이터: GenRank.com API (이용 조건: https://www.genrank.com/terms#data-license)
 - 서체: Pretendard (SIL Open Font License 1.1, https://github.com/orioncactus/pretendard)
-- 배경음·효과음: 외부 음원 없이 코드로 합성했습니다(저장소 deliverables/M6/pipeline/lib/audio.mjs).
+- 배경음·효과음: 코드로 합성했습니다(저장소 deliverables/M6/pipeline/lib/audio.mjs).
 
 #젠랭크 #GenRank
 ```

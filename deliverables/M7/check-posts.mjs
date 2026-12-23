@@ -1,6 +1,6 @@
 // M7 소개 글 검사. 실행: node deliverables/M7/check-posts.mjs [--final]
 // 1) 글마다 주제·만든 이유·파비콘 그리는 방법·API 경로·배포 주소·저장소·시연 영상·GenRank.com·API가 있는지,
-// 2) 협찬 없음·출처·순위 고지·AI 도구 기재가 있는지, 3) 품질·판매 순위로 읽히는 표현과 반응 요청·맞교환 문구가 없는지,
+// 2) 출처·순위 설명·AI 도구 기재가 있는지, 3) 품질·판매 순위로 읽히는 표현과 반응 요청·맞교환 문구가 없는지,
 // 4) 글에 적은 파비콘·갱신 수치가 앱 코드(deliverables/M3/app)와 같은지 검사한다.
 // --final: 올리기 직전 검사. `{ }` 빈 칸과 <!-- --> 주석이 남아 있으면 실패하고, 배포·영상 주소가 https 주소여야 한다.
 import { readFileSync } from 'node:fs';
@@ -37,14 +37,11 @@ for (const name of posts) {
   check(final ? /^https:\/\//.test(deploy) : deploy !== '', `${p} 배포 주소`, deploy);
   check(final ? /^https:\/\//.test(video) : video !== '', `${p} 시연 영상 주소`, video);
   check(/저장소: https:\/\/github\.com\/\S+/.test(text), `${p} 저장소 주소`);
-  check(/협찬·광고(는)? 없/.test(text), `${p} 협찬·광고 없음 고지`);
   check(text.includes('출처: GenRank.com'), `${p} 출처: GenRank.com`);
-  check(/(품질 순위나 판매 순위가 아닙니다|품질·판매 순위 아님)/.test(text), `${p} 품질·판매 순위가 아니라는 고지`);
+  check(/매주 같은 질문/.test(text) && /AI 추천 (순위|지수)/.test(text), `${p} 순위 설명(매주 같은 질문, AI 추천 순위)`);
   check(/Claude Code/.test(text), `${p} AI 도구 기재`);
   check(text.includes('#젠랭크 #GenRank') || name === 'post-community.md', `${p} 해시태그(커뮤니티 글은 제외)`);
-  // 고지 문장(…아닙니다 / …아님)을 뺀 나머지에서 금지 표현을 찾는다.
-  const body = text.split(/(?<=[.。])\s+|\n/).filter((s) => !/(아닙니다|아님)/.test(s)).join('\n');
-  const hit = body.match(banned);
+  const hit = text.match(banned);
   check(!hit, `${p} 품질·판매·인기 순위로 읽히는 표현 없음`, hit ? hit[0] : '');
   const beg = text.match(begging);
   check(!beg, `${p} 스타·반응 요청, 맞교환 문구 없음`, beg ? beg[0] : '');

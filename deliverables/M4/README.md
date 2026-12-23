@@ -44,7 +44,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 참가작 · 출처: Gen
 - 데이터: GenRank.com API v2 (출처: GenRank.com)
 
 > [!IMPORTANT]
-> 순위는 GenRank.com이 AI 서비스에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 낸 AI 추천 순위이며, 품질 순위나 판매 순위가 아닙니다. 협찬·광고는 없습니다.
+> 순위는 GenRank.com이 AI 서비스에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 낸 AI 추천 순위입니다.
 
 ### 누가 언제 쓰는가
 
@@ -77,7 +77,7 @@ npm run demo            # http://localhost:3016
 
 탭을 열어 둔 채 http://127.0.0.1:4016/__mock?week=2026-12-20 을 열면 새 측정 주가 끝난 것처럼 바뀌고, 열린 탭의 파비콘과 제목이 새로 고침 없이 바뀝니다.
 
-실제 API로 실행하려면 https://www.genrank.com/api-key 에서 API 키를 발급합니다. 키는 서버에서만 읽고 브라우저로 보내지 않습니다.
+실제 API로 실행하려면 https://www.genrank.com/api-key 에서 API 키를 발급합니다. 키는 서버에서만 읽습니다.
 
 ```bash
 cp .env.example .env    # GENRANK_API_KEY 값을 채웁니다(.env는 .gitignore 대상)
@@ -86,7 +86,7 @@ npm start               # http://localhost:3016
 
 실제 키로 여는 예시 주소는 `/brand/에버노트/software-productivity-notes`, `/brand/notion-2`, `/category/software-productivity-notes`입니다. 영어 색인은 주소 끝에 `?lang=en`을 붙입니다.
 
-자동 확인은 모의 API·모의 KV로 하며 실제 API를 호출하지 않습니다. 설치된 Chrome·Edge에서 옆 브랜드 버튼이 팝업 차단 없이 두 탭을 여는지도 확인합니다.
+자동 확인은 모의 API·모의 KV로 합니다. 설치된 Chrome·Edge에서 옆 브랜드 버튼이 팝업 차단 없이 두 탭을 여는지도 확인합니다.
 
 ```bash
 npm run verify
@@ -113,7 +113,7 @@ npm run verify:browser -- --browser edge   # Edge
 <img src="docs/assets/demo-pinned-tabs.png" alt="Chrome 탭 줄에 고정한 순위 파비콘 12·11·13과 탭 제목 '▲1 · 12위 · 12/20 주 · 에버노트'" width="49%">
 </p>
 
-<sub>왼쪽은 순위 변동 근거입니다. 에버노트가 지난주 위였던 ClovaNote를 추월해 12위가 됐습니다. 오른쪽은 위·아래 브랜드까지 고정한 탭 줄입니다(12위 상승 빨강, 11위 변동 없음 회색, 13위 하락 파랑). 두 그림은 시연 영상에서 잘라 낸 실제 배포 화면(2026-12-20 측정 주)이며 장면 번호·자막·강조 테두리는 영상 편집으로 넣었습니다. 그림 속 브랜드는 예시이고, 해당 브랜드와 관련이 없으며 협찬·광고를 받지 않았습니다.</sub>
+<sub>왼쪽은 순위 변동 근거입니다. 에버노트가 지난주 위였던 ClovaNote를 추월해 12위가 됐습니다. 오른쪽은 위·아래 브랜드까지 고정한 탭 줄입니다(12위 상승 빨강, 11위 변동 없음 회색, 13위 하락 파랑). 두 그림은 시연 영상에서 잘라 낸 실제 배포 화면(2026-12-20 측정 주)이며 장면 번호·자막·강조 테두리는 영상 편집으로 넣었습니다.</sub>
 
 ### 화면에서 확인되는 기능
 
@@ -166,7 +166,7 @@ API 문서: https://www.genrank.com/api/v2/docs.md (API 2.12.1 기준). 기본 �
 | `GET /categories/{key}/rankings` | `week=<측정 주>&offset=<위>&limit=<범위>` | 탭의 이번 주 주변 순위, 추월·밀림, 바로 위·아래 지수 차이 |
 | `GET /categories/{key}/rankings` | `limit=10` | 카테고리 주소의 상위 10곳 |
 
-받은 응답은 KV(Upstash Redis, 없으면 로컬 파일)에 저장해 다시 씁니다. `/runs`는 15분에 한 번(일요일 KST는 60분에 한 번)만 확인하고, 새 측정 주가 `completed`가 된 뒤에만 다시 받습니다. 지수 차이는 같은 카테고리·같은 주의 `score`끼리만 뺍니다(API 문서 Conventions). GenRank.com 웹페이지는 자동 수집하지 않습니다.
+받은 응답은 KV(Upstash Redis, 없으면 로컬 파일)에 저장해 다시 씁니다. `/runs`는 15분에 한 번(일요일 KST는 60분에 한 번)만 확인하고, 새 측정 주가 `completed`가 된 뒤에만 다시 받습니다. 지수 차이는 같은 카테고리·같은 주의 `score`끼리만 뺍니다(API 문서 Conventions).
 
 ## 🧰 기술 스택
 
@@ -185,14 +185,17 @@ API 문서: https://www.genrank.com/api/v2/docs.md (API 2.12.1 기준). 기본 �
 
 | 도구 | 쓴 곳 |
 | --- | --- |
+| Claude Code (Anthropic) | 기획: 공고 분석, 아이디어 구상, 작업 계획 |
+| Codex (OpenAI) | 기획 아이디어 검토 |
 | Claude Code (Anthropic), 모델 Claude Fable 5.2, Claude Opus 5.5 | M1(`deliverables/M1/app`): 코드 전체(SSR 서버, 캔버스 파비콘, API 호출부), 모의 응답, 모의 서버, 검증 스크립트, README·SUMMARY |
 | Claude Code (Anthropic), 모델 Claude Opus 5.5 | M3(`deliverables/M3/app`): 코드 변경 전체(KV 저장·자동 갱신, 순위 변동 분석, 화면·문구, og:image, 브라우저 스크립트), 모의 서버 확장, 자동 확인 스크립트, README·SUMMARY. M4: 이 README, 키 검사 설정(`deliverables/M4/gitleaks.toml`), 제출 문서 |
-| Claude Code (Anthropic), 모델 Claude Opus 5.5 | M5·M6(시연 영상): 대본 초안, 잘 만든 제품 시연 영상 조사, 스토리보드와 자막 문구, 녹화·편집 스크립트(`deliverables/M6/pipeline`), YouTube 제목 후보·설명란. 화면은 실제 Chrome에서 배포 주소를 스크립트로 조작해 녹화했고, 편집은 ffmpeg로 했습니다. 합성 음성·AI 진행자·AI 생성 영상은 쓰지 않았습니다. M7: 소개 글 3편, 게시 안내, 검사 스크립트 |
+| Claude Code (Anthropic), 모델 Claude Opus 5.5 | M5·M6(시연 영상): 대본 초안, 잘 만든 제품 시연 영상 조사, 스토리보드와 자막 문구, 녹화·편집 스크립트(`deliverables/M6/pipeline`), YouTube 제목 후보·설명란. 화면은 실제 Chrome에서 배포 주소를 스크립트로 조작해 녹화했고, 편집은 ffmpeg로 했습니다. M7: 소개 글 3편, 게시 안내, 검사 스크립트 |
 | Claude Code (Anthropic), 모델 Claude Opus 5.5 | 2026-12-23: 옆 브랜드 버튼 수정(두 번째 탭 팝업 차단), 실제 Chrome·Edge 확인 스크립트(`deliverables/M3/app/scripts/verify-browser.mjs`), 이 README 정리와 `docs/assets` 그림(시연 영상에서 ffmpeg로 잘라 냄) |
+| Gemini (Google) | 코드·문서 리뷰 |
 | Claude Code + Playwright | 화면 확인과 스크린샷 촬영(`deliverables/*/screenshots/`) |
 | Context7 (Claude Code에서 호출) | Upstash REST API 형식, Vercel 함수 설정, shields.io 배지 주소 형식의 공식 문서 조회 |
 
-사람이 한 일: GenRank.com API 키 발급, 실제 키 파일 저장, 배포, GitHub 공개 전환, 시연 영상 YouTube 업로드, 대회 사이트 제출. 작품 기획 단계의 도구 사용은 [`deliverables/M4/SUMMARY.md`](deliverables/M4/SUMMARY.md)에 따로 적습니다.
+사람이 한 일: GenRank.com API 키 발급, 실제 키 파일 저장, 배포, GitHub 공개 전환, 시연 영상 YouTube 업로드, 대회 사이트 제출.
 
 ### 외부 자료의 출처와 사용 범위
 
@@ -201,10 +204,10 @@ API 문서: https://www.genrank.com/api/v2/docs.md (API 2.12.1 기준). 기본 �
 <tr><th nowrap>종류</th><th>내용</th></tr>
 </thead>
 <tbody>
-<tr><td nowrap>외부 코드</td><td>없음. npm 의존성이 0개이고 Node.js 내장 모듈만 씁니다. PNG 인코딩(<code>lib/og.mjs</code>)도 직접 작성했습니다.</td></tr>
-<tr><td nowrap>글꼴</td><td>앱은 글꼴 파일을 넣거나 내려받지 않습니다. CSS에 사용자 기기의 글꼴 이름만 적었습니다(Pretendard, Apple SD Gothic Neo, Malgun Gothic, ui-monospace, Cascadia Mono, Consolas, D2Coding, 파비콘은 Arial). og:image의 숫자는 코드에 적은 픽셀 비트맵입니다.</td></tr>
-<tr><td nowrap>그림·아이콘</td><td>앱에는 없습니다. 파비콘과 og:image는 순위 값으로 코드가 그립니다. 이 README의 그림(<code>docs/assets</code>)은 시연 영상에서 잘라 낸 장면이고, 배지는 shields.io가 그린 이미지입니다(로고는 Simple Icons).</td></tr>
-<tr><td nowrap>시연 영상</td><td>배포 주소를 실제 Chrome으로 녹화했습니다. 새 측정 주 전환 장면만 로컬 모의 데이터(가상의 브랜드)로 재현했고 영상에 그렇게 표시했습니다. 자막 서체는 Pretendard(SIL Open Font License 1.1, <a href="https://github.com/orioncactus/pretendard">https://github.com/orioncactus/pretendard</a>)이고, 배경음·효과음은 외부 음원 없이 코드로 합성했습니다(<code>deliverables/M6/pipeline/lib/audio.mjs</code>).</td></tr>
+<tr><td nowrap>외부 코드</td><td>npm 의존성 0개, Node.js 내장 모듈만 씁니다. PNG 인코딩(<code>lib/og.mjs</code>)도 직접 작성했습니다.</td></tr>
+<tr><td nowrap>글꼴</td><td>앱 CSS에는 사용자 기기의 글꼴 이름만 적었습니다(Pretendard, Apple SD Gothic Neo, Malgun Gothic, ui-monospace, Cascadia Mono, Consolas, D2Coding, 파비콘은 Arial). og:image의 숫자는 코드에 적은 픽셀 비트맵입니다.</td></tr>
+<tr><td nowrap>그림·아이콘</td><td>파비콘과 og:image는 순위 값으로 코드가 그립니다. 이 README의 그림(<code>docs/assets</code>)은 시연 영상에서 잘라 낸 장면이고, 배지는 shields.io가 그린 이미지입니다(로고는 Simple Icons).</td></tr>
+<tr><td nowrap>시연 영상</td><td>배포 주소를 실제 Chrome으로 녹화했습니다. 새 측정 주 전환 장면만 로컬 모의 데이터(가상의 브랜드)로 재현했고 영상에 그렇게 표시했습니다. 자막 서체는 Pretendard(SIL Open Font License 1.1, <a href="https://github.com/orioncactus/pretendard">https://github.com/orioncactus/pretendard</a>)이고, 배경음·효과음은 코드로 합성했습니다(<code>deliverables/M6/pipeline/lib/audio.mjs</code>).</td></tr>
 <tr><td nowrap>데이터</td><td>GenRank.com API 응답(출처: GenRank.com, 이용 조건: <a href="https://www.genrank.com/terms#data-license">https://www.genrank.com/terms#data-license</a>). 모의 데이터(<code>fixtures/mock/</code>)는 API 문서 형식에 맞춘 가상의 값이며 화면에 "모의 데이터"로 표시됩니다.</td></tr>
 <tr><td nowrap>참고 문서</td><td>GenRank.com API v2 문서(<a href="https://www.genrank.com/api/v2/docs.md">https://www.genrank.com/api/v2/docs.md</a>), Upstash Redis REST API 문서(<a href="https://upstash.com/docs/redis/features/restapi">https://upstash.com/docs/redis/features/restapi</a>), Vercel 함수 설정 문서</td></tr>
 </tbody>

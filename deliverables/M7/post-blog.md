@@ -15,7 +15,7 @@ GenRank.com API로 만든 웹 서비스 **탭 16픽셀 순위표**를 소개합�
 
 ## GenRank.com이 무엇인가
 
-GenRank.com은 AI 서비스 6곳(ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요)에 매주 같은 질문을 하고, 답변에 나온 브랜드를 세어 카테고리별 순위를 내는 AI 추천 지수 서비스입니다. 이 순위는 "AI가 답변에서 얼마나 추천했나"의 순위이지, 품질 순위나 판매 순위가 아닙니다. GenRank.com은 이 데이터를 API(https://www.genrank.com/api/v2)로 제공합니다.
+GenRank.com은 AI 서비스 6곳(ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요)에 매주 같은 질문을 하고, 답변에 나온 브랜드를 세어 카테고리별 순위를 내는 AI 추천 지수 서비스입니다. GenRank.com은 이 데이터를 API(https://www.genrank.com/api/v2)로 제공합니다.
 
 ## 만든 이유
 
@@ -64,7 +64,7 @@ link.href = canvas.toDataURL('image/png');
 
 - 서버는 GenRank.com API의 `GET /runs`를 15분에 한 번(일요일은 60분에 한 번) 확인하고, 새 측정 주가 `completed`가 된 뒤에만 순위를 다시 받아 저장합니다. 받은 응답은 KV 저장소(Upstash Redis)에 두고 다시 씁니다.
 - 열어 둔 탭은 10분마다, 그리고 탭이 다시 화면에 보일 때 서버에 저장된 응답을 확인합니다. 측정 주나 순위가 바뀌었으면 파비콘과 제목을 바로 바꾸고 본문도 새 내용으로 바꿉니다.
-- 브라우저로 나가는 스크립트에는 API 호출도 API 키도 없습니다. 키는 서버 환경 변수로만 읽습니다.
+- GenRank.com API는 서버만 부르고, 키는 서버 환경 변수로만 읽습니다.
 
 ## 사용한 GenRank.com API 경로
 
@@ -81,7 +81,7 @@ link.href = canvas.toDataURL('image/png');
 
 2026-12-22에 실제 API로 `/brand/에버노트/software-productivity-notes`를 열었을 때, 탭 제목은 `▲1 · 12위 · 12/20 주`, 파비콘은 빨간 바탕의 12였습니다. 본문에는 카테고리 "메모 및 노트 앱", 측정 주 2026-12-20, 지난 측정 주 2026-12-13(13위), "110개 브랜드 중"이 나왔습니다. 출처: GenRank.com
 
-에버노트는 실제 데이터를 보여 주기 위한 예시 브랜드이며, 해당 브랜드와 관련이 없습니다. GenRank.com이 특정 브랜드를 보증한다는 뜻도 아닙니다. 순위는 측정 주마다 바뀌므로 지금 열면 다른 값이 나올 수 있습니다.
+순위는 측정 주마다 바뀌므로 지금 열면 다른 값이 나올 수 있습니다.
 
 ## 아쉬운 점
 
@@ -89,8 +89,7 @@ link.href = canvas.toDataURL('image/png');
 
 ## 밝혀 둘 것
 
-- 협찬·광고는 없습니다. GenRank.com 운영사나 예시 브랜드에게 받은 것이 없습니다.
-- 데이터: GenRank.com API. 출처: GenRank.com. 순위는 AI 추천 순위이며 품질 순위나 판매 순위가 아닙니다.
+- 데이터: GenRank.com API. 출처: GenRank.com.
 - AI 도구: 서비스 코드와 검증 스크립트, README, 이 글의 초안을 Claude Code(Anthropic)로 작성하고 직접 확인·수정했습니다. 자세한 사용 범위는 저장소 README의 "사용한 AI 도구와 사용 범위"에 있습니다.
 
 #젠랭크 #GenRank
