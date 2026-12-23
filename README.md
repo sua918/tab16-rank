@@ -137,11 +137,11 @@ npm run verify:browser -- --browser edge   # Edge
 ## 🧱 구조
 
 ```mermaid
-flowchart LR
-  visitor(["브라우저: 첫 화면·브랜드 주소"]) -->|"페이지 요청"| app["Node 서버 server.mjs<br/>SSR HTML · og:image"]
-  tab(["고정한 탭: public/tab.js"]) -->|"10분마다 /tab/…json"| app
-  app -->|"응답 저장·읽기"| kv[("KV: Upstash Redis<br/>없으면 로컬 파일")]
-  app -->|"저장된 응답이 없거나 새 측정 주일 때만"| api["GenRank.com API v2"]
+flowchart TB
+  visitor(["브라우저<br/>첫 화면·브랜드 주소"]) -->|"페이지 요청"| app["Node 서버 server.mjs<br/>SSR HTML · og:image"]
+  tab(["고정한 탭<br/>public/tab.js"]) -->|"10분마다 /tab/…json"| app
+  app -->|"응답 저장·읽기"| kv[("KV<br/>Upstash Redis 또는 로컬 파일")]
+  app -->|"저장된 응답이 없거나<br/>새 측정 주일 때만"| api["GenRank.com API v2"]
 ```
 
 | 경로 | 역할 |
@@ -196,14 +196,19 @@ API 문서: https://www.genrank.com/api/v2/docs.md (API 2.12.1 기준). 기본 �
 
 ### 외부 자료의 출처와 사용 범위
 
-| 종류 | 내용 |
-| --- | --- |
-| 외부 코드 | 없음. npm 의존성이 0개이고 Node.js 내장 모듈만 씁니다. PNG 인코딩(`lib/og.mjs`)도 직접 작성했습니다. |
-| 글꼴 | 앱은 글꼴 파일을 넣거나 내려받지 않습니다. CSS에 사용자 기기의 글꼴 이름만 적었습니다(Pretendard, Apple SD Gothic Neo, Malgun Gothic, ui-monospace, Cascadia Mono, Consolas, D2Coding, 파비콘은 Arial). og:image의 숫자는 코드에 적은 픽셀 비트맵입니다. |
-| 그림·아이콘 | 앱에는 없습니다. 파비콘과 og:image는 순위 값으로 코드가 그립니다. 이 README의 그림(`docs/assets`)은 시연 영상에서 잘라 낸 장면이고, 배지는 shields.io가 그린 이미지입니다(로고는 Simple Icons). |
-| 시연 영상 | 배포 주소를 실제 Chrome으로 녹화했습니다. 새 측정 주 전환 장면만 로컬 모의 데이터(가상의 브랜드)로 재현했고 영상에 그렇게 표시했습니다. 자막 서체는 Pretendard(SIL Open Font License 1.1, https://github.com/orioncactus/pretendard)이고, 배경음·효과음은 외부 음원 없이 코드로 합성했습니다(`deliverables/M6/pipeline/lib/audio.mjs`). |
-| 데이터 | GenRank.com API 응답(출처: GenRank.com, 이용 조건: https://www.genrank.com/terms#data-license). 모의 데이터(`fixtures/mock/`)는 API 문서 형식에 맞춘 가상의 값이며 화면에 "모의 데이터"로 표시됩니다. |
-| 참고 문서 | GenRank.com API v2 문서(https://www.genrank.com/api/v2/docs.md), Upstash Redis REST API 문서(https://upstash.com/docs/redis/features/restapi), Vercel 함수 설정 문서 |
+<table>
+<thead>
+<tr><th nowrap>종류</th><th>내용</th></tr>
+</thead>
+<tbody>
+<tr><td nowrap>외부 코드</td><td>없음. npm 의존성이 0개이고 Node.js 내장 모듈만 씁니다. PNG 인코딩(<code>lib/og.mjs</code>)도 직접 작성했습니다.</td></tr>
+<tr><td nowrap>글꼴</td><td>앱은 글꼴 파일을 넣거나 내려받지 않습니다. CSS에 사용자 기기의 글꼴 이름만 적었습니다(Pretendard, Apple SD Gothic Neo, Malgun Gothic, ui-monospace, Cascadia Mono, Consolas, D2Coding, 파비콘은 Arial). og:image의 숫자는 코드에 적은 픽셀 비트맵입니다.</td></tr>
+<tr><td nowrap>그림·아이콘</td><td>앱에는 없습니다. 파비콘과 og:image는 순위 값으로 코드가 그립니다. 이 README의 그림(<code>docs/assets</code>)은 시연 영상에서 잘라 낸 장면이고, 배지는 shields.io가 그린 이미지입니다(로고는 Simple Icons).</td></tr>
+<tr><td nowrap>시연 영상</td><td>배포 주소를 실제 Chrome으로 녹화했습니다. 새 측정 주 전환 장면만 로컬 모의 데이터(가상의 브랜드)로 재현했고 영상에 그렇게 표시했습니다. 자막 서체는 Pretendard(SIL Open Font License 1.1, <a href="https://github.com/orioncactus/pretendard">https://github.com/orioncactus/pretendard</a>)이고, 배경음·효과음은 외부 음원 없이 코드로 합성했습니다(<code>deliverables/M6/pipeline/lib/audio.mjs</code>).</td></tr>
+<tr><td nowrap>데이터</td><td>GenRank.com API 응답(출처: GenRank.com, 이용 조건: <a href="https://www.genrank.com/terms#data-license">https://www.genrank.com/terms#data-license</a>). 모의 데이터(<code>fixtures/mock/</code>)는 API 문서 형식에 맞춘 가상의 값이며 화면에 "모의 데이터"로 표시됩니다.</td></tr>
+<tr><td nowrap>참고 문서</td><td>GenRank.com API v2 문서(<a href="https://www.genrank.com/api/v2/docs.md">https://www.genrank.com/api/v2/docs.md</a>), Upstash Redis REST API 문서(<a href="https://upstash.com/docs/redis/features/restapi">https://upstash.com/docs/redis/features/restapi</a>), Vercel 함수 설정 문서</td></tr>
+</tbody>
+</table>
 
 ### API 키 관리
 
