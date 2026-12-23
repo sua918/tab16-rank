@@ -18,7 +18,7 @@
 자기 브랜드가 AI 답변에 얼마나 추천되는지 보려면 매주 사이트에 들어가 검색해야 하고, 알림 봇은 추가·설정 단계에서 결국 안 쓰게 됩니다. 업무 중 늘 보는 브라우저 탭 줄에 순위를 두면 아무 조작 없이 흘끗 보기만 하면 된다고 생각했습니다.
 
 **데이터**
-GenRank.com은 AI 서비스 6곳(ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요)에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 순위를 내는 AI 추천 지수 서비스입니다. 이 데이터를 GenRank.com API(`https://www.genrank.com/api/v2`)로 받습니다. 품질 순위나 판매 순위가 아닙니다.
+GenRank.com은 AI 서비스 6곳(ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요)에 매주 같은 질문을 하고 답변에 나온 브랜드를 세어 순위를 내는 AI 추천 지수 서비스입니다. 이 데이터를 GenRank.com API(`https://www.genrank.com/api/v2`)로 받습니다.
 
 **파비콘을 그리는 방법**
 1. 서버가 GenRank.com API로 이번 주·지난주 순위를 받아 SSR하면서 순위와 방향을 JSON으로 HTML에 싣습니다.
@@ -32,10 +32,10 @@ GenRank.com은 AI 서비스 6곳(ChatGPT, 네이버 AI 브리핑, 네이버 AI�
 `GET /runs`, `GET /entities/search`, `GET /entities/{slug}/history`, `GET /categories/{key}/rankings`
 
 **기술**
-Node.js 내장 모듈만 사용(npm 의존성 0개), SSR, Vercel 배포, Upstash Redis(KV). API 키는 서버 환경 변수로만 읽고 브라우저에 보내지 않습니다.
+Node.js 내장 모듈만 사용(npm 의존성 0개), SSR, Vercel 배포, Upstash Redis(KV). API 키는 서버 환경 변수로만 읽습니다.
 
 **한계**
 탭을 열어 둔 사람에게만 쓸모가 있고, 파비콘은 순위와 방향까지만 보여 줍니다. 이유는 탭 본문을 봐야 합니다. 써 보시고 불편한 점을 알려 주시면 고치겠습니다.
 
 **밝혀 둘 것**
-협찬·광고는 없습니다. 출처: GenRank.com. 코드와 이 글의 초안은 Claude Code(Anthropic)로 작성하고 직접 확인·수정했습니다(사용 범위는 저장소 README).
+출처: GenRank.com. 코드와 이 글의 초안은 Claude Code(Anthropic)로 작성하고 직접 확인·수정했습니다(사용 범위는 저장소 README).

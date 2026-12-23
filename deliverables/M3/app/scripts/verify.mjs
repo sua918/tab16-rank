@@ -184,8 +184,8 @@ check('탭 페이지 근거 행마다 원본 링크', (coffee.text.match(/class=
 
 // 8) 표현: AI 추천 순위, 지수 전체 내려받기 없음
 const all = [coffee, tea, brand, cat, home, many].map((p) => p.text).join('\n');
-check("'AI 추천 순위' 표기와 품질·판매 순위 아님 고지", all.includes('AI 추천 순위') && home.text.includes('품질 순위나 판매 순위가 아닙니다'));
-check('품질·판매 순위로 읽히는 표현 없음', !/(인기 순위|판매 순위 \d|최고의|베스트|추천 1등|잘 팔리)/.test(all));
+check("'AI 추천 순위' 표기와 순위 설명", all.includes('AI 추천 순위') && home.text.includes('답변에 나온 브랜드를 세어 낸 AI 추천 순위입니다.'));
+check('품질·판매 순위로 읽히는 표현 없음', !/(인기 순위|판매 순위|품질 순위|최고의|베스트|추천 1등|잘 팔리)/.test(all));
 check('내려받기 화면 없음', !/(download|다운로드|\.csv|내려받)/i.test(all));
 
 // 강제로 저장된 측정 주를 바꾸면 탭 확인 주소가 그 값을 준다(브라우저 갱신은 SUMMARY의 Playwright 확인).
