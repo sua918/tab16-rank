@@ -138,10 +138,10 @@ npm run verify:browser -- --browser edge   # Edge
 
 ```mermaid
 flowchart TB
-  visitor(["브라우저<br/>첫 화면·브랜드 주소"]) -->|"페이지 요청"| app["Node 서버 server.mjs<br/>SSR HTML · og:image"]
+  visitor(["브라우저<br/>첫 화면·브랜드"]) -->|"페이지 요청"| app["Node 서버<br/>server.mjs<br/>SSR HTML<br/>og:image"]
   tab(["고정한 탭<br/>public/tab.js"]) -->|"10분마다 /tab/…json"| app
-  app -->|"응답 저장·읽기"| kv[("KV<br/>Upstash Redis 또는 로컬 파일")]
-  app -->|"저장된 응답이 없거나<br/>새 측정 주일 때만"| api["GenRank.com API v2"]
+  app -->|"응답 저장·읽기"| kv[("KV<br/>Upstash Redis<br/>또는 로컬 파일")]
+  app -->|"저장된 응답이 없거나<br/>새 측정 주일 때만"| api["GenRank.com<br/>API v2"]
 ```
 
 | 경로 | 역할 |
