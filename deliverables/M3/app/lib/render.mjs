@@ -245,10 +245,10 @@ ${cite(tab.week, tab.pageUrl, `GenRank.com에서 ${tab.name} 보기`)}
 <h2>옆 브랜드도 탭으로 고정</h2>
 ${
   neighbors.length
-    ? `<button type="button" data-open-tabs="${esc(JSON.stringify(neighbors.map((r) => tabPath(r.slug, tab.category, language))))}">위·아래 브랜드 탭 ${neighbors.length}개 열기</button>
+    ? `<a class="btn" href="${esc(tabPath(neighbors[0].slug, tab.category, language))}" target="_blank" rel="noopener" data-open-tabs="${esc(JSON.stringify(neighbors.map((r) => tabPath(r.slug, tab.category, language))))}" data-open-names="${esc(JSON.stringify(neighbors.map((r) => `${r.rank}위 ${r.name}`)))}">위·아래 브랜드 탭 ${neighbors.length}개 열기</a>
 <p class="pair">${neighbors.map((r) => `<a href="${esc(tabPath(r.slug, tab.category, language))}" target="_blank" rel="noopener">${r.rank}위 ${esc(r.name)} 탭</a>`).join('')}</p>
 <p>열린 탭 이름을 오른쪽 클릭하고 ‘탭 고정’을 누르면 파비콘만 남아 순위가 계속 보입니다.</p>
-<p id="tab16-blocked" hidden>브라우저가 두 번째 새 탭을 막았습니다. 위 링크를 눌러 하나씩 여세요.</p>`
+<p id="tab16-opened" role="status" hidden></p>`
     : '<p>이 카테고리에서 함께 볼 위·아래 브랜드가 없습니다.</p>'
 }
 </section>

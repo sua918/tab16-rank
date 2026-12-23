@@ -8,6 +8,7 @@ import { mkdtemp, readdir, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { createUpstream } from './mock-upstream.mjs';
 
 const realKey = process.env.GENRANK_API_KEY || '';
@@ -100,7 +101,49 @@ check('최근 주 순위(history 순서와 무관하게 정렬)', /12\/6<\/span>
 
 // 3) 옆 브랜드 버튼과 탭 고정 안내
 check('옆 브랜드 버튼이 위·아래 브랜드 주소를 연다', coffee.text.includes('data-open-tabs="[&quot;/brand/sample-waffle/sample-cafe&quot;,&quot;/brand/sample-ade/sample-cafe&quot;]"'));
+check('옆 브랜드 버튼은 새 탭 링크(target=_blank, rel=noopener)이고 처음 주소는 바로 위 브랜드', /<a class="btn" href="\/brand\/sample-waffle\/sample-cafe" target="_blank" rel="noopener" data-open-tabs="/.test(coffee.text));
 check('탭 고정 한 줄 안내', coffee.text.includes('‘탭 고정’을 누르면'));
+
+// 옆 브랜드 버튼 동작: tab.js를 가짜 DOM에서 실행하고, 브라우저처럼 클릭 처리가 끝난 뒤의 href로 새 탭이 열린다고 보고 누른다.
+// 스크립트가 직접 새 창을 열면(window.open) 클릭 한 번에 하나만 허용되어 두 번째가 팝업 차단되므로 열지 않아야 한다.
+// 실제 Chrome·Edge에서의 확인은 npm run verify:browser.
+{
+  const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const m = coffee.text.match(/<a class="btn" ([^>]*)>([^<]*)<\/a>/);
+  const attrs = Object.fromEntries([...(m ? m[1] : '').matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, unesc(v)]));
+  const btn = {
+    textContent: m ? unesc(m[2]) : '',
+    getAttribute: (k) => (k in attrs ? attrs[k] : null),
+    setAttribute: (k, v) => (attrs[k] = String(v)),
+    hasAttribute: (k) => k in attrs,
+    closest: (sel) => (sel.includes('data-open-tabs') ? btn : null),
+  };
+  const note = { textContent: '', hidden: true };
+  const listeners = {};
+  const timers = [];
+  const popups = [];
+  const sandbox = {
+    document: { getElementById: (id) => (id === 'tab16-opened' ? note : null), addEventListener: (t, fn) => (listeners[t] ||= []).push(fn), querySelectorAll: () => [] },
+    window: { open: (u) => (popups.push(u), {}), addEventListener() {} },
+    setTimeout: (fn) => timers.push(fn),
+    setInterval() {},
+  };
+  vm.runInNewContext((await get('/static/tab.js')).text, sandbox);
+  const press = (type = 'click', button = type === 'auxclick' ? 1 : 0) => {
+    const ev = { type, button, target: btn, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    for (const fn of listeners[type] || []) fn(ev);
+    const opened = ev.defaultPrevented ? null : btn.getAttribute('href'); // 링크 기본 동작이 여는 주소
+    while (timers.length) timers.shift()();
+    return { opened, label: btn.textContent, note: note.hidden ? '' : note.textContent, next: btn.getAttribute('href') };
+  };
+  const p1 = press();
+  check('옆 브랜드 버튼 1번째 클릭: 바로 위 브랜드 탭을 열고 문구가 "나머지 탭 열기"로 바뀜', p1.opened === '/brand/sample-waffle/sample-cafe' && p1.label === '나머지 탭 열기 · 8위 샘플에이드(모의)' && p1.next === '/brand/sample-ade/sample-cafe' && p1.note === '6위 샘플와플(모의) 탭을 열었습니다. 한 번 더 누르면 8위 샘플에이드(모의) 탭을 엽니다.', `${p1.opened} / ${p1.label}`);
+  const p2 = press();
+  check('옆 브랜드 버튼 2번째 클릭: 바로 아래 브랜드 탭을 열고 문구가 처음으로 돌아옴', p2.opened === '/brand/sample-ade/sample-cafe' && p2.label === '위·아래 브랜드 탭 2개 열기' && p2.next === '/brand/sample-waffle/sample-cafe' && p2.note === '위·아래 브랜드 탭 2개를 모두 열었습니다.', `${p2.opened} / ${p2.label}`);
+  const p3 = press('auxclick');
+  check('가운데 버튼 클릭(auxclick)도 같은 순서로 엶', p3.opened === '/brand/sample-waffle/sample-cafe' && p3.next === '/brand/sample-ade/sample-cafe');
+  check('옆 브랜드 버튼은 스크립트로 새 창을 열지 않음(팝업 차단 대상 아님)', popups.length === 0, `window.open ${popups.length}회`);
+}
 
 // 4) 첫 화면
 const home = await get('/');
@@ -226,7 +269,7 @@ const vres = await fetch(`http://127.0.0.1:${vsrv.address().port}/api/index?__pa
 check('Vercel 진입점(api/index.mjs)이 __path로 원래 경로 복원', vres.status === 200 && (await vres.text()).includes('카페(모의) AI 추천 순위 상위 10'));
 vsrv.close();
 const tabJs = await get('/static/tab.js');
-check('브라우저 스크립트: 파비콘·주기 확인·옆 탭 열기', tabJs.status === 200 && ['toDataURL', 'setInterval', 'window.open', 'DOMParser'].every((s) => tabJs.text.includes(s)));
+check('브라우저 스크립트: 파비콘·주기 확인·옆 탭 열기', tabJs.status === 200 && ['toDataURL', 'setInterval', 'data-open-tabs', 'DOMParser'].every((s) => tabJs.text.includes(s)) && !/window\.open\s*\(/.test(tabJs.text));
 
 // API 키 노출 검사: 모든 HTTP 응답(본문+헤더)과 저장소 파일
 check('HTTP 응답에 API 키·KV 토큰 없음', seen.every((s) => secrets.every((k) => !s.text.includes(k))), `${seen.length}개 응답 검사`);

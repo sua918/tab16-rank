@@ -11,6 +11,7 @@
     "start": "node --env-file-if-exists=.env server.mjs",
     "demo": "node scripts/demo.mjs",
     "verify": "node --env-file-if-exists=.env scripts/verify.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs",
     "force-week": "node scripts/force-week.mjs"
   }
 }

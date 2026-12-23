@@ -26,7 +26,7 @@ Node.js 22.9 이상(배포 설정은 24.x)이 필요하고, 설치할 의존성�
 
 실제 API로 실행하려면 환경 변수 템플릿 `.env.example`을 `.env`로 복사해 `GENRANK_API_KEY`를 채운 뒤 `npm start`를 실행합니다. `.env`는 `.gitignore` 대상이고, 키는 저장소에 넣지 않습니다.
 
-자동 확인은 `npm run verify`입니다(모의 데이터와 모의 KV, 실제 API 호출 없음).
+자동 확인은 `npm run verify`입니다(모의 데이터와 모의 KV, 실제 API 호출 없음). 설치된 Chrome·Edge에서 옆 브랜드 버튼이 팝업 차단 없이 두 탭을 여는지는 `npm run verify:browser`(Edge는 `npm run verify:browser -- --browser edge`)로 확인합니다.
 
 ## 사용하는 GenRank.com API 경로
 
@@ -72,7 +72,7 @@ API 문서: https://www.genrank.com/api/v2/docs.md (API 2.12.1 기준). 기본 �
 - `lib/og.mjs` og:image PNG 생성(의존성 없음)
 - `public/tab.js` 캔버스 파비콘, 열린 탭 자동 갱신, 옆 브랜드 탭 열기(브라우저로 나가는 유일한 스크립트)
 - `scripts/mock-upstream.mjs`, `fixtures/mock/` 모의 GenRank API 서버와 예시 응답(가상의 값)
-- `scripts/demo.mjs`, `scripts/verify.mjs`, `scripts/force-week.mjs` 데모, 자동 확인, 저장 응답 강제 변경
+- `scripts/demo.mjs`, `scripts/verify.mjs`, `scripts/verify-browser.mjs`, `scripts/force-week.mjs` 데모, 자동 확인, 실제 브라우저 확인, 저장 응답 강제 변경
 
 화면 스크래핑은 하지 않습니다. 순위는 GenRank.com이 측정한 AI 추천 순위이며 품질 순위나 판매 순위가 아닙니다. 협찬·광고는 없습니다.
 
