@@ -8,7 +8,7 @@ GenRank.com API로 만든 웹 서비스 **탭 16픽셀 순위표**를 소개합�
 
 - 써 보기: https://tab16-rank.vercel.app
 - 저장소: https://github.com/sua918/tab16-rank
-- 시연 영상: {시연 영상 주소}
+- 시연 영상: https://youtu.be/SLg6RCFPeyA
 
 ![실제 Chrome 탭 줄에 고정한 세 탭. 파비콘이 12(빨강), 15(파랑), 2(회색)](chrome-tabstrip-real.png)
 <!-- 이미지: 저장소 deliverables/M1/screenshots/chrome-tabstrip-real.png 를 올린다 -->

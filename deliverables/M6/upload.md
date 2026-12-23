@@ -2,6 +2,8 @@
 
 `deliverables/M5/description.md`를 바탕으로 실제 배포 주소·저장소와 이번 영상의 제작 방식에 맞춰 고쳤습니다. 업로드는 사용자가 합니다. 영상·썸네일 파일은 render.mjs `--publish` 폴더의 `tab16-demo.mp4`, `tab16-thumbnail.png`입니다.
 
+2026-12-23 업로드: https://youtu.be/SLg6RCFPeyA (공개, 74초). 제목은 아래 3번 후보를 썼습니다.
+
 ## 제목 후보
 
 1. 탭 줄만 봐도 이번 주 AI 추천 순위가 보인다 | 탭 16픽셀 순위표 (GenRank.com API)

@@ -10,7 +10,7 @@
 데이터는 GenRank.com API로 받습니다(AI 서비스 6곳에 매주 같은 질문을 해 답변에 나온 브랜드를 센 AI 추천 순위, 품질·판매 순위 아님). 서버가 순위를 받아 오면 브라우저가 16×16 canvas에 순위 숫자를 그리고, 상승은 빨강·하락은 파랑으로 칠합니다. 새 측정 주가 나오면 탭이 새로 고침 없이 스스로 바뀝니다.
 
 써 보기: https://tab16-rank.vercel.app
-시연 영상: {시연 영상 주소}
+시연 영상: https://youtu.be/SLg6RCFPeyA
 저장소: https://github.com/sua918/tab16-rank
 사용한 API: GenRank.com API v2 /runs, /entities/search, /entities/{slug}/history, /categories/{key}/rankings
 
