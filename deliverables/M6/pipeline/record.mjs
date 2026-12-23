@@ -1,7 +1,7 @@
 // 시연 영상 원본 녹화. 실제 Chrome(깨끗한 임시 프로필, 배율 2) 창 하나를 화면 밖에 띄우고 창만 녹화하면서,
 // 스토리보드의 동작(입력·클릭·스크롤·탭 고정·옆 브랜드 탭·자동 갱신)을 사람처럼 실행한다.
 // 결과: <out>/<세션>/capture.mkv(원본, VFR), timeline.json(동작 시각·커서 좌표·요소 위치).
-// 사용: node deliverables/M6/pipeline/record.mjs --config pipeline/config.test.json --out <작업 폴더> [--only main|refresh]
+// 사용: node deliverables/M6/pipeline/record.mjs --config pipeline/config.test.json --out <작업 폴더> [--only main|refresh|assets]
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -9,10 +9,14 @@ import { launchChrome } from './lib/chrome.mjs';
 import { startCapture } from './lib/capture.mjs';
 import { startMockApp } from './lib/app.mjs';
 import { createHuman } from './lib/human.mjs';
+import { launchHeadless } from './lib/headless.mjs';
 
 const { values: argv } = parseArgs({ options: { config: { type: 'string' }, out: { type: 'string' }, only: { type: 'string' }, keep: { type: 'boolean' } } });
 const cfg = JSON.parse(readFileSync(argv.config, 'utf8'));
 const OUT = path.resolve(argv.out);
+if (cfg.main.app.type !== 'mock' && !/^https?:\/\/[^()\s]+$/.test(cfg.main.app.base || '')) {
+  throw new Error(`${argv.config}의 main.app.base에 배포 주소를 넣으세요(지금: ${cfg.main.app.base})`);
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const enc = encodeURIComponent;
 
@@ -130,7 +134,7 @@ async function recordMain() {
     await rect('home-input', 'form.find input');
     await rect('home-title', '.home h1');
     await rect('home-one', '.home .one');
-    await sleep(1200);
+    await sleep(1800);
     const inp = await rectOf(page, 'form.find input');
     await human.moveTo(inp.x + 60, inp.y + inp.h / 2);
     await sleep(120);
@@ -150,7 +154,7 @@ async function recordMain() {
     sess.mark('brand');
     await rect('brand-list', '.list');
     await rect('brand-row', '.list li');
-    await sleep(1300);
+    await sleep(3100);
     const link = await rectOf(page, `.list li a[href*="${enc(c.category)}"]`);
     await human.moveTo(link.x + Math.min(link.w / 2, 70), link.y + link.h / 2);
     await sleep(300);
@@ -163,15 +167,15 @@ async function recordMain() {
     await rect('rank', '.rank');
     await rect('lede', '.lede');
     await rect('cite1', '.cite');
-    // 마우스를 본문 오른쪽 빈 곳으로 비켜 두고, 탭 제목·파비콘을 읽을 시간을 둔다.
+    // 마우스를 본문 오른쪽 빈 곳으로 비켜 두고, 탭 제목·파비콘을 읽을 시간을 둔다(자막 3개: 탭이 순위표가 됨, 제목 읽기, 파비콘 색).
     await human.moveTo(s.metrics.iw - 140, 300);
-    await sleep(2600);
+    await sleep(8000);
     sess.mark('pin1');
     sess.events.push({ t: performance.now(), type: 'pin', url: tabUrl });
     const p1 = await chrome.pin(`/brand/${enc(c.brand)}/${enc(c.category)}`);
     if (!p1.ok) throw new Error(p1.reason);
     sess.mark('pin1-done');
-    await sleep(2200);
+    await sleep(2600);
 
     // 순위 변동 근거: 요약 문장 → 근거 행(추월함·추월당함) → 출처 줄
     const lede = await rectOf(page, '.lede');
@@ -182,7 +186,7 @@ async function recordMain() {
     sess.mark('lede');
     await rect('lede', '.lede');
     await rect('cite1', '.cite');
-    await sleep(2600);
+    await sleep(3200);
     if (c.clickGenRankLink) {
       const g = await rectOf(page, '.cite a');
       await human.moveTo(g.x + g.w / 2, g.y + g.h / 2);
@@ -207,10 +211,11 @@ async function recordMain() {
     await rect('ladder-me', '.ladder li.me');
     const tags = await page.evaluate('document.querySelectorAll(".ladder .tag").length');
     for (let i = 0; i < tags; i++) await rect(`tag-${i}`, '.ladder .tag', i);
+    sess.mark('tags', { texts: await page.evaluate('[...document.querySelectorAll(".ladder .tag")].map((e) => e.textContent.trim())') });
     await rect('cite2', '.ladder + .cite');
     const lr = await rectOf(page, '.ladder li.me');
     await human.moveTo(lr.x + lr.w * 0.62, lr.y + lr.h / 2);
-    await sleep(3200);
+    await sleep(5200);
 
     // 옆 브랜드 탭
     const act = await rectOf(page, '.act');
@@ -219,7 +224,7 @@ async function recordMain() {
     sess.mark('act');
     await rect('act', '.act');
     await rect('act-button', '.act button');
-    await sleep(1600);
+    await sleep(900);
     const before = new Set((await chrome.pages()).map((t) => t.targetId));
     const urls = JSON.parse(await page.evaluate('document.querySelector(".act button").getAttribute("data-open-tabs")'));
     let opened = [];
@@ -270,7 +275,10 @@ async function recordMain() {
       await waitExpr(p, `!!document.documentElement.dataset.tab16`, 20000, '옆 브랜드 탭 파비콘');
     }
     sess.mark('neighbors-ready', { urls });
-    await sleep(1500);
+    // 본문을 맨 위(순위 머리 부분)로 올린다. 탭 줄을 확대한 화면 아래쪽에 검은 버튼이 남아 자막처럼 보이지 않게 한다.
+    await sleep(300);
+    await human.wheel(-Math.round(await page.evaluate('scrollY')));
+    await sleep(500);
     for (const [i, u] of urls.entries()) {
       sess.events.push({ t: performance.now(), type: 'pin', url: base + u });
       sess.mark(`pin${i + 2}`);
@@ -280,7 +288,7 @@ async function recordMain() {
     }
     await chrome.activate(`/brand/${enc(c.brand)}/${enc(c.category)}`);
     sess.mark('three-pinned');
-    await sleep(2600);
+    await sleep(2800);
 
     // 카테고리 주소 → 다른 브랜드를 눌러 그 브랜드의 탭이 되는 순간(첫 장면 후보)
     // background: true가 아니면 Chrome이 창을 활성화해 사용자의 포커스를 가져갈 수 있다. 뒤에서 만들고 탭만 선택한다.
@@ -336,7 +344,7 @@ async function recordRefresh() {
     await sleep(1500);
     const titles = async () => Promise.all(pages.map(async (p) => [p.slug, await p.page.evaluate('document.title')]));
     sess.mark('pre', { titles: await titles() });
-    await sleep(3500);
+    await sleep(1500);
     sess.mark('trigger', { week: c.toWeek });
     await app.setWeek(c.toWeek);
     const start = Object.fromEntries(await titles());
@@ -354,7 +362,9 @@ async function recordRefresh() {
     sess.mark('fresh-shown');
     sess.events.push({ t: performance.now(), type: 'rect', id: 'fresh', rect: await rectOf(me, '#tab16-fresh') });
     sess.events.push({ t: performance.now(), type: 'rect', id: 'hero-icon', rect: await rectOf(me, '.hero img') });
-    await sleep(4200);
+    sess.events.push({ t: performance.now(), type: 'rect', id: 'hero', rect: await rectOf(me, '.hero') });
+    // 마지막 자막(/runs 확인, 최대 약 25분) 두 줄을 읽을 시간
+    await sleep(7700);
     await finish(sess, s, { base: app.base });
   } catch (e) {
     await finish(sess, s, { base: app.base, error: String(e.stack || e) }).catch(() => {});
@@ -364,7 +374,38 @@ async function recordRefresh() {
   }
 }
 
+// 자산: 모바일 화면(390x844, 배율 3, 페이지 전체)과 og:image, 공유 미리보기에 쓸 제목·설명. 창 없는 헤드리스 Chrome으로 찍는다.
+async function recordAssets() {
+  const c = cfg.main;
+  const app = c.app.type === 'mock' ? await startMockApp(c.app) : null;
+  const base = app ? app.base : c.app.base.replace(/\/$/, '');
+  const dir = path.join(OUT, 'assets');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const hb = await launchHeadless();
+  try {
+    const tabPath = `/brand/${enc(c.brand)}/${enc(c.category)}`;
+    const m = await hb.newPage({ width: 390, height: 844, dpr: 3, mobile: true });
+    await m.goto(base + tabPath);
+    await waitExpr(m, '!!document.documentElement.dataset.tab16', 20000, '모바일 탭 파비콘');
+    await sleep(500);
+    const h = await m.evaluate('Math.ceil(document.documentElement.scrollHeight)');
+    writeFileSync(path.join(dir, 'mobile-brand.png'), await m.png({ x: 0, y: 0, width: 390, height: Math.min(h, 4000) }, true));
+    const meta = await m.evaluate(`(() => { const g = (p) => document.querySelector('meta[property="' + p + '"]')?.content || ''; return { title: document.title, ogTitle: g('og:title'), ogDescription: g('og:description'), ogImage: g('og:image'), ogUrl: g('og:url') }; })()`);
+    await m.close();
+    const og = await fetch(meta.ogImage.replace(/^https?:\/\/[^/]+/, base));
+    if (!og.ok) throw new Error(`og:image를 받지 못했습니다: ${og.status} ${meta.ogImage}`);
+    writeFileSync(path.join(dir, 'og-brand.png'), Buffer.from(await og.arrayBuffer()));
+    writeFileSync(path.join(dir, 'assets.json'), JSON.stringify({ base, path: tabPath, mobileHeightCss: h, ...meta }, null, 1));
+    console.log(`[assets] 저장: ${dir}`);
+  } finally {
+    await hb.close();
+    app?.stop();
+  }
+}
+
 mkdirSync(OUT, { recursive: true });
 if (!argv.only || argv.only === 'main') await recordMain();
 if (!argv.only || argv.only === 'refresh') await recordRefresh();
+if (!argv.only || argv.only === 'assets') await recordAssets();
 process.exit(0);

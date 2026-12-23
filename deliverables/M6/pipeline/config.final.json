@@ -1,0 +1,40 @@
+{
+  "mode": "final",
+  "note": "배포 주소의 실제 데이터로 최종 녹화하는 설정. main.app.base와 endcard.url에 배포 주소를 넣고, 브랜드·카테고리는 촬영 전에 확인한다. 자동 갱신 장면(refresh)은 실제 측정 주 전환을 기다릴 수 없어 로컬 모의 데이터로 재현하고 영상에 그렇게 표시한다.",
+  "dsf": 2,
+  "seed": 7,
+  "main": {
+    "app": {
+      "type": "url",
+      "base": "https://tab16-rank.vercel.app"
+    },
+    "query": "에버노트",
+    "brand": "에버노트",
+    "category": "software-productivity-notes",
+    "clickGenRankLink": false,
+    "categoryClickBrand": "notion-2",
+    "neighborsVia": "links"
+  },
+  "refresh": {
+    "app": {
+      "type": "mock",
+      "port": 3017,
+      "mockPort": 4017,
+      "startWeek": "2026-12-13",
+      "tabPollMs": 2000
+    },
+    "brand": "sample-coffee",
+    "category": "sample-cafe",
+    "above": "sample-cream",
+    "below": "sample-bingsu",
+    "toWeek": "2026-12-20"
+  },
+  "endcard": {
+    "url": "tab16-rank.vercel.app",
+    "repo": "github.com/sua918/tab16-rank",
+    "note": "예시 브랜드와 관련·협찬 없음"
+  },
+  "story": {
+    "persona": "월요일 아침, 노트 앱 시장을 챙기는 마케터\n(예시 브랜드: 에버노트)"
+  }
+}
