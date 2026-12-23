@@ -32,6 +32,11 @@ const ff = (args, opts = {}) => {
   return r;
 };
 const fresh = (out, ...ins) => existsSync(out) && ins.every((i) => statSync(i).mtimeMs <= statSync(out).mtimeMs);
+// 내용이 같으면 다시 쓰지 않는다(파일 시각이 그대로라 샷을 다시 인코딩하지 않는다).
+const writeIfChanged = (file, data) => {
+  const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  if (!existsSync(file) || !readFileSync(file).equals(buf)) writeFileSync(file, buf);
+};
 
 checkFonts();
 
@@ -165,7 +170,7 @@ try {
 <mask id="m"><rect width="100%" height="100%" fill="#fff"/><rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h}" rx="${r}" fill="#000"/></mask></defs>
 <g mask="url(#m)"><rect width="100%" height="100%" fill="url(#g)"/>
 <rect x="${WIN.x + 6}" y="${WIN.y + 22}" width="${WIN.w - 12}" height="${WIN.h}" rx="${r}" fill="rgba(40,28,8,.34)" filter="url(#s)"/></g></svg></body></html>`);
-    writeFileSync(fg, await p.png());
+    writeIfChanged(fg, await p.png());
     await p.close();
   }
 
@@ -173,7 +178,8 @@ try {
     const file = path.join(shotDir, `${s.id}.mkv`);
     s.file = file;
     if (s.scene === 'mobile') {
-      const shownUrl = TEST ? assets.base + assets.path : cfg.endcard.url.replace(/\/$/, '') + assets.path;
+      // 채팅 말풍선에 보일 주소. 주소창처럼 한글 경로를 풀어서 보인다.
+      const shownUrl = (TEST ? assets.base : cfg.main.app.base).replace(/\/$/, '') + decodeURI(assets.path);
       s.shown = (await renderScene(hb, mobileScene({ mobilePng: path.join(IN, 'assets', 'mobile-brand.png'), ogPng: path.join(IN, 'assets', 'og-brand.png'), a: assets, shownUrl, duration: s.dur }), { duration: s.dur, fps: FPS, out: file })).shown;
       log(`샷 ${s.id} 완료`);
       continue;
@@ -200,12 +206,12 @@ try {
     const dir = path.join(shotDir, s.id);
     mkdirSync(dir, { recursive: true });
     const L = (t) => t - s.from;
-    const keys = s.keys.map((k) => ({ t: Math.max(0, L(k.t)), dur: k.t < s.from ? 0 : k.dur, view: viewFor(CANVAS, k.rect, { maxZoom: k.maxZoom ?? 3.0, pad: k.pad ?? 1.18 }) }));
+    const keys = s.keys.map((k) => ({ t: Math.max(0, L(k.t)), dur: k.t < s.from ? 0 : k.dur, view: viewFor(CANVAS, k.rect, { maxZoom: k.maxZoom ?? 3.0, pad: k.pad ?? 1.18, anchor: k.anchor }) }));
     const cam = makeCamera(keys);
     const n = Math.round(s.dur * FPS);
     const cmds = [];
     for (let i = 0; i < n; i++) cmds.push(cameraCommand(i / FPS, cam(i / FPS), OUTSZ, CANVAS));
-    writeFileSync(path.join(dir, 'cmd.txt'), cmds.join('\n'));
+    writeIfChanged(path.join(dir, 'cmd.txt'), cmds.join('\n'));
     // 커서·클릭·강조
     const pos = cursorPath(s.session, s.pins || []);
     const ass = [assHeader(CANVAS)];
@@ -227,7 +233,7 @@ try {
       if (e.type === 'arrow') ass.push(...arrowEvents(L(e.t0), L(e.t1), e.tip, { dir: e.dir }));
     }
     for (const x of s.sfx || []) if (x.t >= s.from && x.t <= s.to) sfxEvents.push({ ...x, t: s.outT(x.t) });
-    writeFileSync(path.join(dir, 'shot.ass'), ass.join('\n') + '\n');
+    writeIfChanged(path.join(dir, 'shot.ass'), ass.join('\n') + '\n');
     const capFrom = sess.sync.start + s.from;
     if (!fresh(file, sess.cfr, path.join(dir, 'cmd.txt'), path.join(dir, 'shot.ass'), fg)) {
       ff(
@@ -259,12 +265,10 @@ try {
   mkdirSync(ovDir, { recursive: true });
   const overlays = await renderOverlays(hb, ovList, ovDir);
 
-  // ── 썸네일: 첫 장면 탭 줄 확대 + 제목
+  // ── 썸네일: 고정 탭 3개(실제 탭 줄)와 주소창, 본문 위 탭 그림(브랜드 탭 제목 전체)이 보이는 창 윗부분 + 제목
   const hook = shots.find((s) => s.id === 'hook');
-  const tFav = ctx.fav('main', ctx.m('main', 'hook-ready') + 0.6);
-  const tx0 = Math.max(0, tFav[0].x0 - WIN.x - 40), tx1 = Math.min(WIN.w, tFav[tFav.length - 1].x1 - WIN.x + 330);
   const tabPng = path.join(OUT, 'thumb-tabs.png');
-  ff(['-ss', (S.main.sync.start + ctx.m('main', 'hook-ready') + 0.9).toFixed(3), '-i', S.main.cfr, '-frames:v', '1', '-vf', `crop=${tx1 - tx0}:172:${tx0}:0`, '-update', '1', tabPng]);
+  ff(['-ss', (S.main.sync.start + ctx.m('main', 'three-pinned') + 1.0).toFixed(3), '-i', S.main.cfr, '-frames:v', '1', '-vf', `crop=${Math.min(WIN.w, 1200)}:282:0:0`, '-update', '1', tabPng]);
   {
     const p = await hb.newPage({ width: 1280, height: 720 });
     await p.setHtml(thumbScene({ tabPng, headline: '탭 16픽셀에<br><span>AI 추천 순위</span>가 뜹니다', sub: '탭 16픽셀 순위표 · GenRank.com API', badge: TEST ? 'TEST' : '' }));

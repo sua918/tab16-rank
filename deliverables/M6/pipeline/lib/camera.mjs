@@ -21,6 +21,8 @@ export function viewFor(canvas, rect, { pad = 1.18, maxZoom = 3.2, minZoom = 1, 
   let y = rect.y + rect.h / 2 - h / 2;
   // anchor 'top': 목표 위쪽을 화면 위에 붙인다(탭 줄처럼 위 가장자리에 있는 대상)
   if (anchor === 'top') y = rect.y - h * 0.06;
+  // anchor 'low': 목표 아래쪽을 하단 자막 바로 위(화면 높이 79%)에 둔다. 목표 아래 내용이 자막과 겹쳐 보이지 않게 한다.
+  if (anchor === 'low') y = rect.y + rect.h - h * 0.79;
   x = clamp(x, 0, cw - w);
   y = clamp(y, 0, ch - h);
   return { x, y, w, h };

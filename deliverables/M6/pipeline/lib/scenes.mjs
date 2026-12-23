@@ -27,7 +27,7 @@ export function mobileScene({ mobilePng, ogPng, a, shownUrl, duration }) {
 .screen{width:${screenW}px;height:${screenH}px;border-radius:52px;overflow:hidden;background:#fff;position:relative}
 .screen img{position:absolute;left:0;top:0;width:${screenW}px;height:${imgH}px}
 .notch{position:absolute;left:50%;top:22px;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#141416;z-index:2}
-.chat{position:absolute;left:900px;top:190px;width:700px}
+.chat{position:absolute;left:900px;top:100px;width:700px}
 .who{font-size:26px;font-weight:600;color:#77736b;margin:0 0 12px 8px;animation:fade .4s 2.6s both}
 .bubble{display:inline-block;max-width:700px;padding:20px 26px;border-radius:30px 30px 30px 10px;background:#fff;color:#141416;font-size:30px;font-weight:600;
   box-shadow:0 10px 30px rgba(40,30,10,.12);animation:pop .45s 2.7s cubic-bezier(.2,.9,.3,1.25) both}
@@ -82,9 +82,9 @@ html,body{width:1280px;height:720px;background:#efebe3}
 .bg{position:absolute;inset:0;background:radial-gradient(900px 500px at 50% 30%,#f9f6f0 0%,#efebe3 65%,#e2dbcd 100%)}
 .tabs{position:absolute;left:70px;top:64px;width:1140px;border-radius:26px;overflow:hidden;box-shadow:0 30px 70px rgba(40,30,10,.3)}
 .tabs img{display:block;width:1140px}
-h1{position:absolute;left:70px;right:70px;top:410px;font-size:92px;font-weight:900;letter-spacing:-.035em;line-height:1.08;color:#141416}
+h1{position:absolute;left:70px;right:70px;top:392px;font-size:92px;font-weight:900;letter-spacing:-.035em;line-height:1.08;color:#141416}
 h1 span{color:#c8371d}
-.sub{position:absolute;left:74px;top:600px;font-size:36px;font-weight:700;color:#55555c}
+.sub{position:absolute;left:74px;top:612px;font-size:36px;font-weight:700;color:#55555c}
 .badge{position:absolute;right:36px;top:24px;padding:8px 18px;border-radius:10px;background:rgba(214,32,32,.92);color:#fff;font-size:26px;font-weight:800}
 `;
   const body = `<div class="bg"></div><div class="tabs"><img src="${dataUrl(tabPng)}"></div><h1>${headline}</h1><div class="sub">${esc(sub)}</div>${badge ? `<div class="badge">${esc(badge)}</div>` : ''}`;

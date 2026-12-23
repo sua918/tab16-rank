@@ -86,9 +86,10 @@ add('심사 AI 겨냥 문구', '심사 AI를 겨냥한 문구 없음(있으면 0
 const secret = /grk_[A-Za-z0-9_-]{6,}|GENRANK_API_KEY|KV_REST|[A-Za-z]:[\\/](Users|Windows)|\\Users\\|token=/i;
 const sh = lines.filter((l) => secret.test(l));
 const localRe = /localhost|127\.0\.0\.1/g;
-const local = FINAL ? [text, JSON.stringify(rep.bases), JSON.stringify(rep.endcard)].join('\n').match(localRe) : null;
+// 최종본에서도 재현 장면(refresh)은 로컬 모의 서버라 주소창에 localhost가 보인다('로컬 실행' 라벨로 밝힘). 나머지는 없어야 한다.
+const local = FINAL ? [text, rep.bases?.main, JSON.stringify(rep.endcard)].join('\n').match(localRe) : null;
 add('키·로컬 경로(글자)', '화면 글자에 키·로컬 경로 없음. 최종본은 localhost 없음', sh.length === 0 && !local,
-  sh.length ? sh.join(' / ') : local ? `localhost ${local.length}회` : FINAL ? '없음' : '없음(테스트 렌더는 모의 앱이라 주소창·공유 장면에 localhost가 보임)');
+  sh.length ? sh.join(' / ') : local ? `localhost ${local.length}회` : FINAL ? `없음(재현 장면 주소창의 ${rep.bases?.refresh || ''}는 '로컬 실행' 라벨로 밝힘)` : '없음(테스트 렌더는 모의 앱이라 주소창·공유 장면에 localhost가 보임)');
 
 // ── 6. 필수 장면
 const rf = rep.shots.find((s) => s.id === 'refresh');
